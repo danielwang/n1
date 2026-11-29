@@ -54,9 +54,6 @@
 .mis-name-heading img { display: block; width: 18px; height: 18px; }
 .mis-name-help { max-width: 420px; margin: -8px 0 16px; color: #637381; }
 .mis-name-input { position: relative; width: 200px; max-width: 100%; }
-.mis-name-input > span { position: absolute; z-index: 1; top: -8px; left: 12px; padding: 0 4px; background: #fff; color: #637381; font-size: 14px; line-height: 16px; pointer-events: none; }
-
-
 .mis-error { margin: 4px 0 0; color: #b4232e; }
 .mis-form-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: auto; padding-top: 32px; }
 .mis-form-footer .ui-button { min-height: 36px; height: 36px; font-weight: 700; }

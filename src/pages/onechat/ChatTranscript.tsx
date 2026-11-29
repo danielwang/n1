@@ -39,7 +39,8 @@ export function ChatTranscript({ turn, version, onVersionChange, onInfo }: Trans
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [status, setStatus] = useState('');
-  const response = turn.responses[version];
+  const responses = turn.responses;
+  const response = responses?.[version] ?? '';
   const canRespond = Boolean(response);
   const opening = turn.presentation === 'onechat';
   const designedToolbar = turn.presentation === 'agent';
@@ -99,7 +100,7 @@ export function ChatTranscript({ turn, version, onVersionChange, onInfo }: Trans
         <div className="oc-response">{message.text.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
       </div>
     </div>)}
-    <div className="oc-assistant-message">
+    {responses && <div className="oc-assistant-message">
       <span className="oc-assistant-avatar"><Asset src={opening ? openingAvatar : assistant} /></span>
       <h2>{opening ? <>ONEchat <span className="oc-response-model">(GPT 5.2 auto)</span></> : designedToolbar ? 'Research Assistant' : 'AI Assistant'}</h2>
       <div className="oc-assistant-body">
@@ -127,11 +128,11 @@ export function ChatTranscript({ turn, version, onVersionChange, onInfo }: Trans
               {(turn.sample || designedToolbar) && <Button size="icon" aria-label="Response model" title="Response model" onClick={() => onInfo({ title: 'Response model', message: 'Claude' })}><Asset src={claude} /></Button>}
               <div className="oc-response-versions" role="group" aria-label="Response versions">
                 <Button size="icon" aria-label="Previous response" disabled={version === 0} onClick={() => selectVersion(version - 1)}>{designedToolbar ? <Asset src={previousIcon} /> : <ChevronLeft size={16} />}</Button>
-                <span aria-live="polite">{version + 1}/{turn.responses.length}</span>
-                <Button size="icon" aria-label="Next response" disabled={version === turn.responses.length - 1} onClick={() => selectVersion(version + 1)}>{designedToolbar ? <Asset src={nextIcon} /> : <ChevronRight size={16} />}</Button>
+                <span aria-live="polite">{version + 1}/{responses.length}</span>
+                <Button size="icon" aria-label="Next response" disabled={version === responses.length - 1} onClick={() => selectVersion(version + 1)}>{designedToolbar ? <Asset src={nextIcon} /> : <ChevronRight size={16} />}</Button>
               </div>
               <Button size="icon" aria-label="Export response" title="Export response" onClick={() => downloadChatText(response, 'onechat-response.txt')}>{designedToolbar ? <Asset src={exportIcon} /> : <SquareArrowUp size={20} />}</Button>
-              <Button size="icon" aria-label="Regenerate response" title="Regenerate response" onClick={() => selectVersion((version + 1) % turn.responses.length)}>{designedToolbar ? <Asset src={regenerateIcon} /> : <Refresh size={20} />}</Button>
+              <Button size="icon" aria-label="Regenerate response" title="Regenerate response" onClick={() => selectVersion((version + 1) % responses.length)}>{designedToolbar ? <Asset src={regenerateIcon} /> : <Refresh size={20} />}</Button>
               <Button size="icon" aria-label={speaking ? 'Stop reading' : 'Read response aloud'} title={speaking ? 'Stop reading' : 'Read response aloud'} aria-pressed={speaking} onClick={readResponse}>{designedToolbar ? <Asset src={volumeIcon} /> : <VolumeLoud size={20} />}</Button>
               <Button size="icon" aria-label="Copy response" title="Copy response" onClick={copyResponse}>{designedToolbar ? <Asset src={copyIcon} /> : <Copy size={20} />}</Button>
               <Button size="icon" aria-label="View response text" title="View response text" onClick={() => onInfo({ title: 'Response text', message: response })}>{designedToolbar ? <Asset src={terminalIcon} /> : <CodeSquare size={20} />}</Button>
@@ -143,6 +144,6 @@ export function ChatTranscript({ turn, version, onVersionChange, onInfo }: Trans
           <p className="oc-response-status" role="status">{status}</p>
         </>}
       </div>
-    </div>
+    </div>}
   </article>;
 }

@@ -1,27 +1,33 @@
-import { forwardRef, type InputHTMLAttributes } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Preserve legacy field styling while migrating existing screens. */
   unstyled?: boolean;
   controlSize?: 'medium' | 'small';
+  label?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, unstyled = false, controlSize = 'medium', ...props }, ref) => (
-    <input
+  ({ className, id, label, type, unstyled = false, controlSize = 'medium', ...props }, ref) => {
+    const generatedId = useId();
+    const outlinedLabel = !unstyled && label;
+    const inputId = id ?? (outlinedLabel ? generatedId : undefined);
+    const input = <input
       ref={ref}
+      id={inputId}
       type={type}
       data-slot="input"
-      className={unstyled ? className : cn(
-        'w-full min-w-0 rounded-lg border border-input bg-background px-[14px] text-sm leading-[22px] text-foreground outline-none',
-        'placeholder:text-[#919eab] hover:border-foreground focus:border-2 focus:border-[var(--field-focus)]',
-        'disabled:cursor-not-allowed disabled:bg-muted disabled:text-[#919eab] disabled:hover:border-input aria-invalid:border-2 aria-invalid:border-destructive',
-        controlSize === 'small' ? 'h-10' : 'h-[54px]',
-        className,
-      )}
+      data-control-size={unstyled ? undefined : controlSize}
+      className={unstyled ? className : cn('ui-field-control', className)}
       {...props}
-    />
-  ),
+    />;
+
+    if (!outlinedLabel) return input;
+    return <span className="ui-outlined-field">
+      <label className="ui-outlined-field-label" htmlFor={inputId}>{label}</label>
+      {input}
+    </span>;
+  },
 );
 Input.displayName = 'Input';

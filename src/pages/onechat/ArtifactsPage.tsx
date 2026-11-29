@@ -191,7 +191,7 @@ export function ArtifactsPage() {
       </div>
     </main>
     {mobileOpen && <Dialog title="Navigation" hideHeading className="oc-navigation-dialog" onClose={() => setMobileOpen(false)}>{close => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={close} /></div>}</Dialog>}
-    {selected && <Dialog title={selected.title} onClose={() => setSelected(null)} className="af-dialog">
+    {selected && <Dialog title={selected.title} size="medium" onClose={() => setSelected(null)} className="af-dialog">
       <div className="af-preview-meta"><img src={selected.icon} width={40} height={40} alt="" /><div><strong>{selected.type}</strong><p><time dateTime={selected.updatedAt}>{formatArtifactDate(selected.updatedAt)}</time></p></div></div>
       <p className="af-preview-summary">{selected.description}</p>
       <p className="af-preview-note">Local prototype preview. The original file contents are not included; this preview shows only the title and summary supplied in the design.</p>

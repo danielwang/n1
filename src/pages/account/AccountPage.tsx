@@ -55,7 +55,7 @@ function SkillEditor({ skill, onSave, onClose }: { skill?: Skill; onSave: (name:
     if (next.instructions) { instructionsRef.current?.focus(); return; }
     onSave(name.trim(), instructions.trim());
   };
-  return <Dialog title={skill ? 'Edit skill' : 'Create a skill'} onClose={onClose} className="ua-editor">
+  return <Dialog title={skill ? 'Edit skill' : 'Create a skill'} size="medium" onClose={onClose} className="ua-editor">
     {close => <form onSubmit={submit} noValidate>
       <p>This local demo keeps skills only until you leave the page. No AI service is connected.</p>
       <label htmlFor={`${id}-name`}>Skill name <span>Required</span></label>
@@ -64,7 +64,7 @@ function SkillEditor({ skill, onSave, onClose }: { skill?: Skill; onSave: (name:
       <label htmlFor={`${id}-instructions`}>Instructions <span>Required</span></label>
       <Textarea ref={instructionsRef} id={`${id}-instructions`} value={instructions} maxLength={1000} rows={5} aria-invalid={Boolean(errors.instructions)} aria-describedby={errors.instructions ? `${id}-instructions-error` : undefined} onChange={event => { setInstructions(event.target.value); setErrors(value => ({ ...value, instructions: '' })); }} />
       <Feedback id={`${id}-instructions-error`} message={errors.instructions} tone="error" />
-      <div className="ua-editor-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" type="submit">{skill ? 'Save changes' : 'Create skill'}</Button></div>
+      <div className="ua-editor-actions oc-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" type="submit">{skill ? 'Save changes' : 'Create skill'}</Button></div>
     </form>}
   </Dialog>;
 }

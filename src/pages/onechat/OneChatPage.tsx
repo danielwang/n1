@@ -15,18 +15,22 @@ import type { ChatAgent } from './agent-data';
 import { Asset, BudgetIndicator, SidebarContent, type Info } from './ChatShell';
 import { ChatTranscript, downloadChatText } from './ChatTranscript';
 import { ShareChatDialog } from './ShareChatDialog';
-import { collaborationTurns, getDemoResponses, sampleDraft, sampleTurn, workspaceChatId, workspaceTurns, type ChatTurn } from './thread-data';
+import { collaborationTurns, getDemoResponses, sampleDraft, sampleTurn, workspaceChatHash, workspaceChatId, workspaceTurns, type ChatTurn } from './thread-data';
 import { participantInitials, readChatWorkspace, readSharedChat, workspaceParticipants, writeSharedChat, type ChatParticipant } from './collaboration-data';
 import { artifacts, interactiveArtifact, readInteractiveArtifactTitle, type Artifact } from './artifact-data';
 import inviteIcon from '../../assets/onechat/collaboration/invite.svg';
 import helpDot from '../../assets/onechat/collaboration/help-dot.svg';
 import artifactsIcon from '../../assets/onechat/collaboration/artifacts.svg';
+import artifactChevron from '../../assets/onechat/artifact-open/chevron-right.svg';
 import workspaceDots from '../../assets/onechat/collaboration/workspace-dots.svg';
 import { agentAssets } from './agent-data';
 import './chat-thread.css';
 
 const workspaceArtifactIds = ['interactive-demo', 'ai-trends', 'energy'];
 const workspaceArtifacts = artifacts.filter(artifact => workspaceArtifactIds.includes(artifact.id));
+const workspaceArtifactDate = new Intl.DateTimeFormat('en-US', {
+  month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+});
 
 export function OneChatPage({ showSample = false, showWorkspace = false, linkedChatId }: { showSample?: boolean; showWorkspace?: boolean; linkedChatId?: string }) {
   const notifications = useNotifications();
@@ -37,7 +41,10 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
   const [modelOpen, setModelOpen] = useState(false);
   const [privateMode, setPrivateMode] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [artifactPanel, setArtifactPanel] = useState<'list' | Artifact | null>(null);
+  const [artifactsOpen, setArtifactsOpen] = useState(false);
+  const [artifactDetail, setArtifactDetail] = useState<Artifact | null>(null);
+  const artifactTriggerRef = useRef<HTMLButtonElement>(null);
+  const selectedArtifactRef = useRef<Artifact | null>(null);
   const [openedShare] = useState(() => {
     if (linkedChatId) return readSharedChat(linkedChatId);
     if (showWorkspace) return readChatWorkspace(workspaceChatId) ?? { participants: workspaceParticipants, turns: workspaceTurns };
@@ -112,7 +119,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       return;
     }
     if (conversation.id === workspaceChatId) {
-      window.location.hash = '/onechat/chat/workspace';
+      window.location.hash = workspaceChatHash;
       return;
     }
     window.clearTimeout(timerRef.current); setSubmitting(false);
@@ -174,7 +181,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       `You: ${turn.prompt}`,
       turn.attachment ? `Attachment: ${turn.attachment}` : '',
       ...(turn.collaboratorMessages?.map(message => `${message.name}: ${message.text}`) ?? []),
-      turn.responses.length ? `AI Assistant: ${turn.responses[versions[turn.id] ?? 0]}` : '',
+      turn.responses?.length ? `AI Assistant: ${turn.responses[versions[turn.id] ?? 0]}` : '',
     ].filter(Boolean).join('\n')).join('\n\n');
     downloadChatText(text, 'onechat-conversation.txt');
   };
@@ -214,10 +221,45 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
         {!threaded && <Button size="icon" aria-label="Private chat" aria-pressed={privateMode} title="Private chat" onClick={() => { setPrivateMode(!privateMode); setStatus(`${privateMode ? 'Standard' : 'Private'} mode selected. This local prototype sends no messages and saves no chat history.`); }}><Asset src={assets.incognito} /></Button>}
       </div>
     </div>
-    <div className="oc-toolbar-end"><Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}><Bell size={20} />{notifications.unreadCount > 0 && <span className="nf-trigger-count">{notifications.unreadCount}</span>}</Button>
-      {workspace && <Button size="icon" className="oc-workspace-artifacts" aria-label={`Chat artifacts, ${workspaceArtifacts.length} items`} aria-haspopup="dialog" onClick={() => setArtifactPanel('list')}>
-        <Asset src={artifactsIcon} /><span aria-hidden="true">{workspaceArtifacts.length}</span>
+    <div className="oc-toolbar-end">
+      {!workspace && <Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}>
+        <Bell size={20} />{notifications.unreadCount > 0 && <span className="nf-trigger-count">{notifications.unreadCount}</span>}
       </Button>}
+      {workspace && <DropdownMenu modal={false} open={artifactsOpen} onOpenChange={setArtifactsOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button ref={artifactTriggerRef} size="icon" className="oc-workspace-artifacts" aria-label={`Chat artifacts, ${workspaceArtifacts.length} items`}>
+            <Asset src={artifactsIcon} /><span aria-hidden="true">{workspaceArtifacts.length}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="oc-workspace-artifact-list" aria-label="Chat artifacts" align="end" alignOffset={-50} sideOffset={22} collisionPadding={16}
+          onCloseAutoFocus={event => {
+            const selectedArtifact = selectedArtifactRef.current;
+            if (!selectedArtifact) return;
+            event.preventDefault();
+            selectedArtifactRef.current = null;
+            artifactTriggerRef.current?.focus();
+            setArtifactDetail(selectedArtifact);
+          }}>
+          {workspaceArtifacts.map(artifact => {
+            const interactive = artifact.id === interactiveArtifact.id;
+            const title = interactive ? readInteractiveArtifactTitle() : artifact.title;
+            const content = <>
+              <Asset className="oc-workspace-artifact-icon" src={artifact.icon} />
+              <span className="oc-workspace-artifact-text">
+                <span className="oc-workspace-artifact-title" title={title}>{title}</span>
+                <span className="oc-workspace-artifact-meta">
+                  <span>{artifact.type}</span>
+                  <time dateTime={artifact.updatedAt}>{workspaceArtifactDate.format(new Date(artifact.updatedAt))}</time>
+                </span>
+              </span>
+              <Asset className="oc-workspace-artifact-chevron" src={artifactChevron} />
+            </>;
+            return interactive
+              ? <DropdownMenuItem key={artifact.id} className="oc-workspace-artifact-row" asChild><a href="#/onechat/artifacts/interactive-demo">{content}</a></DropdownMenuItem>
+              : <DropdownMenuItem key={artifact.id} className="oc-workspace-artifact-row" onSelect={() => { selectedArtifactRef.current = artifact; }}>{content}</DropdownMenuItem>;
+          })}
+        </DropdownMenuContent>
+      </DropdownMenu>}
       <BudgetIndicator />
     </div>
   </header>
@@ -269,17 +311,10 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     {mobileOpen && <Dialog title="Navigation" hideHeading className="oc-navigation-dialog" onClose={() => setMobileOpen(false)}>{close => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={close} /></div>}</Dialog>}
     {modelOpen && <Dialog title="Chat model" className="oc-model-dialog" onClose={() => setModelOpen(false)}><Button className="oc-model-option" onClick={() => setModelOpen(false)}><Asset src={assets.model} /><span>GPT 5.1</span><Check size={18} /><span className="oc-sr-only">Selected</span></Button><p>Model selection is simulated. No AI service is connected.</p></Dialog>}
     {inviteOpen && chatId && canShare && <ShareChatDialog chatId={chatId} participants={participants} onSave={saveParticipants} onClose={() => setInviteOpen(false)} />}
-    {artifactPanel && <Dialog title={artifactPanel === 'list' ? 'Chat artifacts' : artifactPanel.title} onClose={() => setArtifactPanel(null)}>
-      {artifactPanel === 'list' ? <ul className="oc-workspace-artifact-list">
-        {workspaceArtifacts.map(artifact => {
-          const interactive = artifact.id === interactiveArtifact.id;
-          const content = <><Asset src={artifact.icon} /><span>{interactive ? readInteractiveArtifactTitle() : artifact.title}</span></>;
-          return <li key={artifact.id}>{interactive
-            ? <a className="ui-button ui-button--outline" href="#/onechat/artifacts/interactive-demo">{content}</a>
-            : <Button variant="outline" onClick={() => setArtifactPanel(artifact)}>{content}</Button>}</li>;
-        })}
-      </ul> : <><p>{artifactPanel.description}</p><Button variant="outline" onClick={() => setArtifactPanel('list')}>Back to chat artifacts</Button></>}
+    {artifactDetail && <Dialog title={artifactDetail.title} onClose={() => setArtifactDetail(null)}>
+      <p>{artifactDetail.description}</p>
+      <Button variant="outline" onClick={() => { setArtifactDetail(null); setArtifactsOpen(true); }}>Back to chat artifacts</Button>
     </Dialog>}
-    {info && <Dialog title={info.title} onClose={() => setInfo(null)}>{close => <><p className="oc-thread-dialog-message">{info.message}</p><div className="oc-dialog-footer">{!threaded && <a href="#/">Return to idea workspace</a>}<Button variant="outline" onClick={close}>Close</Button></div></>}</Dialog>}
+    {info && <Dialog title={info.title} onClose={() => setInfo(null)}>{close => <><p className="oc-thread-dialog-message">{info.message}</p><div className="oc-dialog-footer oc-dialog-actions">{!threaded && <a href="#/">Return to idea workspace</a>}<Button variant="outline" onClick={close}>Close</Button></div></>}</Dialog>}
   </div>;
 }

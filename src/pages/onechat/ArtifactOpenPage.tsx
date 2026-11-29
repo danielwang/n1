@@ -198,12 +198,11 @@ export function ArtifactOpenPage() {
     {mobileOpen && <Dialog title="Navigation" hideHeading className="oc-navigation-dialog" onClose={() => setMobileOpen(false)}>{dismiss => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={dismiss} /></div>}</Dialog>}
     {artifactDialog === 'rename' && <Dialog title="Rename artifact" className="af-dialog" onClose={() => setArtifactDialog(null)}>
       {cancel => <form className="af-share-form" noValidate onSubmit={rename}>
-        <label htmlFor="ao-rename-title">Artifact name</label>
-        <Input id="ao-rename-title" ref={titleInput} value={titleDraft} maxLength={artifactTitleMaxLength} required
+        <Input label="Artifact name" id="ao-rename-title" ref={titleInput} value={titleDraft} maxLength={artifactTitleMaxLength} required
           aria-invalid={Boolean(titleError)} aria-describedby={titleError ? 'ao-rename-error' : undefined}
           onChange={event => { setTitleDraft(event.target.value); setTitleError(''); }} />
         {titleError && <Feedback id="ao-rename-error" message={titleError} tone="error" />}
-        <div className="af-dialog-actions ao-rename-actions">
+        <div className="af-dialog-actions ao-rename-actions oc-dialog-actions">
           <Button onClick={cancel}>Cancel</Button>
           <Button variant="default" type="submit">Save name</Button>
         </div>

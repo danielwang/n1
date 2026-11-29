@@ -8,6 +8,7 @@ export const buttonVariants = cva('ui-button', {
     variant: {
       default: 'ui-button--default',
       outline: 'ui-button--outline',
+      destructive: 'ui-button--destructive',
       ghost: 'ui-button--ghost',
     },
     size: {

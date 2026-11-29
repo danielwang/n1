@@ -122,9 +122,6 @@
 .pj-form .pj-form-note { margin: 12px 0 0; }
 .pj-dialog-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; }
 .pj-dialog-actions > .pj-form-note { margin: 0 auto 0 0; }
-.pj-danger { background: #9b1435; color: #fff; }
-.pj-danger:hover { background: #79102a; }
-.pj-delete-symbol { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-top: 16px; border-radius: 8px; color: #9b1435; background: #fff0f1; }
 .pj-instructions-dialog { width: min(640px, calc(100vw - 32px)); }
 .pj-conversation-dialog { width: min(760px, calc(100vw - 32px)); }
 .pj-conversation-project { margin: 4px 0 16px; color: #637381; font-size: 14px; }

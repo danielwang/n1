@@ -1,8 +1,6 @@
 import type { ComponentProps } from 'react';
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 import { cn } from '../../lib/utils';
-import radioOff from '../../assets/forms/radio-off.svg';
-import radioOn from '../../assets/forms/radio-on.svg';
 
 export function RadioGroup({ className, onKeyDownCapture, ...props }: ComponentProps<typeof RadioGroupPrimitive.Root>) {
   return <RadioGroupPrimitive.Root data-slot="radio-group" className={cn('grid', className)}
@@ -24,11 +22,8 @@ export function RadioGroup({ className, onKeyDownCapture, ...props }: ComponentP
 
 export function RadioGroupItem({ className, ...props }: ComponentProps<typeof RadioGroupPrimitive.Item>) {
   return <RadioGroupPrimitive.Item data-slot="radio-group-item"
-    className={cn('group relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-2 outline-none after:absolute after:-inset-0.5 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent', className)}
+    className={cn('ui-choice-control', className)}
     {...props}>
-    <img src={radioOff} alt="" width="24" height="24" className="group-data-[state=checked]:hidden" />
-    <RadioGroupPrimitive.Indicator data-slot="radio-group-indicator" className="grid place-items-center">
-      <img src={radioOn} alt="" width="24" height="24" />
-    </RadioGroupPrimitive.Indicator>
+    <span aria-hidden="true" className="ui-radio-icon" />
   </RadioGroupPrimitive.Item>;
 }

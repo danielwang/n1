@@ -76,7 +76,7 @@ function AgentEditor({ agent, onSave, onClose }: { agent?: DirectoryAgent; onSav
     if (next.description) { descriptionRef.current?.focus(); return; }
     onSave(name.trim(), description.trim());
   };
-  return <Dialog title={agent ? 'Edit agent' : 'Create agent'} onClose={onClose} className="ep-dialog">
+  return <Dialog title={agent ? 'Edit agent' : 'Create agent'} size="medium" onClose={onClose} className="ep-dialog">
     {close => <form className="ep-form" onSubmit={submit} noValidate>
       <p>Customise an agent for a specific purpose. This demo saves changes in this browser; no AI service is connected.</p>
       <label htmlFor={`${id}-name`}>Agent name <span>Required</span></label>
@@ -85,7 +85,7 @@ function AgentEditor({ agent, onSave, onClose }: { agent?: DirectoryAgent; onSav
       <label htmlFor={`${id}-description`}>Description <span>Required</span></label>
       <Textarea ref={descriptionRef} id={`${id}-description`} value={description} maxLength={300} rows={3} required aria-invalid={Boolean(errors.description)} aria-describedby={errors.description ? `${id}-description-error` : undefined} onChange={event => { setDescription(event.target.value); setErrors(value => ({ ...value, description: '' })); }} />
       <Feedback id={`${id}-description-error`} message={errors.description} tone="error" />
-      <div className="ep-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" type="submit">{agent ? 'Save changes' : 'Create agent'}</Button></div>
+      <div className="ep-dialog-actions oc-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" type="submit">{agent ? 'Save changes' : 'Create agent'}</Button></div>
     </form>}
   </Dialog>;
 }
@@ -107,7 +107,7 @@ function ShareAgent({ agent, onClose }: { agent: DirectoryAgent; onClose: () => 
       <Input autoFocus ref={input} id={id} type="email" required value={email} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setEmail(event.target.value); setError(''); setPreview(''); }} />
       <Feedback id={`${id}-error`} message={error} tone="error" />
       <Feedback message={preview} tone="success" />
-      <div className="ep-dialog-actions"><Button variant="default" type="submit">Preview invitation</Button></div>
+      <div className="ep-dialog-actions oc-dialog-actions"><Button variant="default" type="submit">Preview invitation</Button></div>
     </form>
   </Dialog>;
 }

@@ -14,7 +14,7 @@ body:has(.onechat) { margin: 0; }
 .ac-agent-list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 17.325px 16.773px; background: var(--oc-selection, rgb(255 255 255 / 12%)); border-radius: 12px; scrollbar-width: thin; scrollbar-color: #637381 transparent; }
 .ac-agent-row { width: 100%; min-height: 44px; justify-content: flex-start; gap: 16px; padding: 4px 8px; border: 0; font-weight: 400; text-align: left; }
 .ac-agent-row > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ac-agent-row[aria-current="true"] { background: var(--oc-selection, rgb(255 255 255 / 12%)); box-shadow: inset 2px 0 var(--oc-accent, #efc07b); }
+.ac-agent-row[aria-current="true"] { background: var(--oc-selection, rgb(255 255 255 / 12%)); }
 .ac-collection-tabs { position: relative; }
 .ac-collection-tabs > button { border: 0; }
 .ac-avatar { position: relative; display: block; width: 36px; height: 36px; flex-shrink: 0; background: var(--color-surface-muted, #ecf0f3); border-radius: 8px; }

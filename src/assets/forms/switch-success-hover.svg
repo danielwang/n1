@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="42" height="38" viewBox="0 0 42 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="switch">
+<rect y="9" width="33" height="20" rx="10" fill="#0F913B"/>
+<circle id="thumb" cx="23" cy="19" r="7" fill="white"/>
+<circle id="hover" opacity="0.08" cx="23" cy="19" r="19" fill="#0F913B"/>
+</g>
+</svg>

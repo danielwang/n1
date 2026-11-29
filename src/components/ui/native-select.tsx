@@ -14,12 +14,8 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
     const select = <select
       ref={ref}
       data-slot="native-select"
-      className={unstyled ? className : cn(
-        'w-full min-w-0 appearance-none rounded-lg border border-input bg-background px-[14px] pr-10 text-sm leading-[22px] text-foreground outline-none',
-        'hover:border-foreground focus:border-2 focus:border-[var(--field-focus)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-[#919eab] disabled:hover:border-input aria-invalid:border-2 aria-invalid:border-destructive',
-        controlSize === 'small' ? 'h-10' : 'h-[54px]',
-        className,
-      )}
+      data-control-size={unstyled ? undefined : controlSize}
+      className={unstyled ? className : cn('ui-field-control', className)}
       {...props}
     >{children}</select>;
 

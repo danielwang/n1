@@ -164,6 +164,61 @@
 .oc-dialog > p { line-height: 24px; color: #637381; }
 .oc-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; }
 .oc-dialog-footer > a { color: #4759a7; text-underline-offset: 3px; }
+.oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) {
+  --dialog-width: 444px;
+  --dialog-inset: var(--spacing-lg);
+  width: min(var(--dialog-width), calc(100vw - 2 * var(--spacing-md)));
+  max-width: none;
+  padding: var(--dialog-inset);
+  border: 0;
+  border-radius: var(--spacing-md);
+}
+.oc-dialog[data-layout="standard"][data-size="medium"] { --dialog-width: 600px; }
+.oc-dialog[data-layout="standard"][data-size="large"] { --dialog-width: 900px; }
+.oc-dialog[data-layout="standard"]::backdrop,
+.oc-dialog[data-layout="confirmation"]::backdrop { background: rgb(0 0 0 / 25%); }
+.oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) > .oc-dialog-heading {
+  min-height: 72px;
+  margin: calc(-1 * var(--dialog-inset)) calc(-1 * var(--dialog-inset)) var(--dialog-inset);
+  padding: var(--spacing-sm) calc(var(--dialog-inset) - 10px) var(--spacing-sm) var(--dialog-inset);
+  border-bottom: 1px solid var(--color-border);
+}
+.oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) > .oc-dialog-heading h2 {
+  font-size: 18px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.oc-dialog[data-layout="standard"] > .oc-dialog-heading > button { flex-shrink: 0; }
+.oc-dialog[data-layout="confirmation"] > p { margin-block: 0; color: var(--color-text); font-size: 16px; }
+.oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) .oc-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-lg) calc(-1 * var(--dialog-inset)) calc(-1 * var(--dialog-inset));
+  padding: calc(var(--spacing-md) - 1px) var(--dialog-inset) var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+}
+.oc-dialog[data-layout="standard"] .oc-dialog-footer > a { margin-inline-end: auto; }
+.oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) .oc-dialog-actions > .ui-button[data-size="default"] {
+  position: relative;
+  min-width: 64px;
+  min-height: 36px;
+  height: auto;
+  padding: 5px var(--spacing-md);
+  font-size: 14px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) .oc-dialog-actions > .ui-button[data-size="default"]::after {
+  position: absolute;
+  inset: -4px 0;
+  content: '';
+}
+@media (max-width: 480px) {
+  .oc-dialog:is([data-layout="standard"], [data-layout="confirmation"]) { --dialog-inset: var(--spacing-md); }
+}
 .oc-model-option { width: 100%; justify-content: flex-start; background: #f9fafb; margin-top: 12px; }
 .oc-model-option > svg { margin-left: auto; }
 .oc-navigation-dialog { --oc-nav: var(--brand-sidebar-color, #16213e); --oc-accent: #efc07b; --oc-nav-muted: #b4bec9; --oc-selection: rgb(255 255 255 / 12%); position: fixed; inset: 0 auto 0 0; width: min(280px, calc(100vw - 48px)); height: 100dvh; max-height: 100dvh; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; background: var(--oc-nav); }

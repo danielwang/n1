@@ -2,10 +2,11 @@ import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
 import { Textarea } from '../../components/ui/textarea';
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Menu } from '../../components/ui/solar-icons';
+import { Bell, Check, Menu } from '../../components/ui/solar-icons';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Dialog } from '../../components/ui/dialog';
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItemIndicator, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Feedback } from '../../components/ui/feedback';
 import { ToggleButtonGroup } from '../../components/ui/toggle-button-group';
 import { Checkbox } from '../../components/ui/checkbox';
@@ -18,6 +19,8 @@ import { useAgentNavigation } from '../onechat/AgentNavigationState';
 import type { ChatAgent } from '../onechat/agent-data';
 import type { Conversation } from '../onechat/data';
 import { appIconGroups, iconAssetUrl, needsDarkPreview, type AppIcon } from './icon-data';
+import selectChevron from '../../assets/onechat/artifact-share/select-chevron.svg';
+import removeSelection from '../../assets/forms/multi-select-remove.svg';
 import './ui-library.css';
 
 const colors = [
@@ -32,6 +35,7 @@ const colors = [
   { name: 'Error', value: '#D82934', text: '#fff' },
 ] as const;
 const categories = ['foundations', 'components', 'icons'] as const;
+const accessOptions = ['Agent Admin', 'College of Engineering & Sciences', 'Course Coordinator', 'Student Support'];
 type Category = (typeof categories)[number];
 
 function iconPreview(icon: AppIcon) {
@@ -71,8 +75,11 @@ export function UiLibraryPage() {
   const navigation = useAgentNavigation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sampleText, setSampleText] = useState('');
+  const [sampleText, setSampleText] = useState('Academic researchers');
+  const [sampleRequiredText, setSampleRequiredText] = useState('');
   const [sampleSelect, setSampleSelect] = useState('standard');
+  const [selectedAccess, setSelectedAccess] = useState(accessOptions.slice(0, 2));
+  const accessTrigger = useRef<HTMLButtonElement>(null);
   const [sampleDescription, setSampleDescription] = useState('');
   const [checked, setChecked] = useState(true);
   const [secondChecked, setSecondChecked] = useState(false);
@@ -83,7 +90,7 @@ export function UiLibraryPage() {
   const [toastVisible, setToastVisible] = useState(false);
   const [dismissedMessages, setDismissedMessages] = useState<string[]>([]);
   const [messageActionStatus, setMessageActionStatus] = useState('');
-  const [dialogVariant, setDialogVariant] = useState<'visible' | 'hidden' | null>(null);
+  const [dialogVariant, setDialogVariant] = useState<'small' | 'medium' | 'large' | 'hidden' | null>(null);
   const [category, setCategory] = useState<Category>('foundations');
   const categoryTabs = useRef<HTMLDivElement>(null);
 
@@ -145,12 +152,71 @@ export function UiLibraryPage() {
             {(['Overview', 'Activity', 'Settings'] as const).map(tab => <TabsContent key={tab} value={tab} className="ul-example-tab-panel"><p>{tab} panel content</p></TabsContent>)}
           </Tabs><p className="ul-component-note">Tabs · selected state, panel association, and arrow-key navigation</p></div></div>
           <div className="ul-subsection"><h3>Toggle button group</h3><div className="ul-subsection-content"><ToggleButtonGroup ariaLabel="Preview display mode" options={[{ value: 'Preview', label: 'Preview' }, { value: 'Code', label: 'Code' }, { value: 'Details', label: 'Details' }, { value: 'Unavailable', label: 'Unavailable', disabled: true }]} value={view} onValueChange={setView} /><p className="ul-component-note">Selected: {view} · final option shows disabled state</p></div></div>
-          <div className="ul-subsection"><h3>Text input</h3><div className="ul-form-samples"><label htmlFor="ul-sample-input">Text field</label><Input id="ul-sample-input" value={sampleText} onChange={event => setSampleText(event.target.value)} placeholder="Type to preview the field" /></div></div>
+          <div className="ul-subsection"><h3>Text input</h3><div className="ul-form-samples ul-input-states">
+            <Input label="Profile name" value={sampleText} onChange={event => setSampleText(event.target.value)} />
+            <Input label="Read-only profile name" value="Academic researchers" readOnly />
+            <Input label="Disabled profile name" value="Academic researchers" disabled />
+            <div className="ul-input-validation">
+              <Input label="Required profile name" value={sampleRequiredText} onChange={event => setSampleRequiredText(event.target.value)} required
+                aria-invalid={!sampleRequiredText.trim()} aria-describedby={!sampleRequiredText.trim() ? 'ul-profile-name-error' : undefined} />
+              <Feedback id="ul-profile-name-error" tone="error" message={!sampleRequiredText.trim() ? 'Enter a profile name.' : ''} />
+            </div>
+          </div></div>
           <div className="ul-subsection"><h3>Select</h3><div className="ul-form-samples"><label htmlFor="ul-sample-select">Display density</label><NativeSelect id="ul-sample-select" value={sampleSelect} onChange={event => setSampleSelect(event.target.value)}><option value="standard">Standard</option><option value="compact">Compact</option></NativeSelect></div></div>
+          <div className="ul-subsection"><h3>Multi-select</h3><div className="ul-form-samples ul-multi-select-sample">
+            <label htmlFor="ul-access-select">Roles and groups</label>
+            <DropdownMenu modal={false}>
+              <div className="ui-field-control ul-multi-select">
+                <span className="oc-sr-only" id="ul-access-selection" aria-live="polite">
+                  {selectedAccess.length ? `Selected: ${selectedAccess.join(', ')}` : 'No roles or groups selected'}
+                </span>
+                {selectedAccess.map(option => <span className="ul-select-chip" key={option}>
+                  <span className="ul-select-chip-label">{option}</span>
+                  <button type="button" className="ul-select-chip-remove" aria-label={`Remove ${option}`} onClick={() => {
+                    setSelectedAccess(current => current.filter(selected => selected !== option));
+                    accessTrigger.current?.focus();
+                  }}><img src={removeSelection} alt="" width="20" height="20" /></button>
+                </span>)}
+                {!selectedAccess.length && <span className="ul-select-placeholder" aria-hidden="true">Select roles and groups</span>}
+                <DropdownMenuTrigger ref={accessTrigger} id="ul-access-select" className="ul-multi-select-trigger" aria-describedby="ul-access-selection">
+                  <img src={selectChevron} alt="" width="20" height="20" />
+                </DropdownMenuTrigger>
+              </div>
+              <DropdownMenuContent className="oc-card-actions-menu ul-multi-select-menu" align="start" sideOffset={4} collisionPadding={16}>
+                <DropdownMenuGroup>
+                  {accessOptions.map(option => <DropdownMenuCheckboxItem key={option} className="ul-multi-select-option"
+                    checked={selectedAccess.includes(option)} onSelect={event => event.preventDefault()}
+                    onCheckedChange={checked => setSelectedAccess(current => checked ? [...current, option] : current.filter(selected => selected !== option))}>
+                    <span className="ul-multi-select-indicator"><DropdownMenuItemIndicator><Check size={16} /></DropdownMenuItemIndicator></span>
+                    {option}
+                  </DropdownMenuCheckboxItem>)}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div></div>
           <div className="ul-subsection"><h3>Textarea</h3><div className="ul-form-samples"><label htmlFor="ul-sample-description">Description</label><Textarea id="ul-sample-description" value={sampleDescription} onChange={event => setSampleDescription(event.target.value)} placeholder="Add a short description" /></div></div>
-          <div className="ul-subsection"><h3>Checkboxes</h3><fieldset className="ul-choice-group"><legend>Select any that apply</legend><div className="ul-choice"><Checkbox id="ul-email-updates" checked={checked} onCheckedChange={value => setChecked(value === true)} /><label htmlFor="ul-email-updates">Email updates</label></div><div className="ul-choice"><Checkbox id="ul-product-announcements" checked={secondChecked} onCheckedChange={value => setSecondChecked(value === true)} /><label htmlFor="ul-product-announcements">Product announcements</label></div></fieldset></div>
-          <div className="ul-subsection"><h3>Radio buttons</h3><fieldset className="ul-choice-group"><legend id="ul-density-legend">Density preference</legend><RadioGroup className="gap-1" aria-labelledby="ul-density-legend" value={radioChoice} onValueChange={value => setRadioChoice(value as typeof radioChoice)}><div className="ul-choice"><RadioGroupItem id="ul-density-standard" value="standard" /><label htmlFor="ul-density-standard">Standard</label></div><div className="ul-choice"><RadioGroupItem id="ul-density-compact" value="compact" /><label htmlFor="ul-density-compact">Compact</label></div></RadioGroup></fieldset></div>
-          <div className="ul-subsection"><h3>Switch</h3><div className="ul-subsection-content"><div className="ul-switch-example"><label htmlFor="ul-notifications">Enable notifications</label><Switch id="ul-notifications" checked={switchOn} onCheckedChange={setSwitchOn} /></div><p className="ul-component-note">Switch · {switchOn ? 'on' : 'off'}</p></div></div>
+          <div className="ul-subsection"><h3>Checkboxes</h3><fieldset className="ul-choice-group">
+            <legend>Select any that apply</legend>
+            <div className="ul-choice"><Checkbox id="ul-email-updates" checked={checked} onCheckedChange={value => setChecked(value === true)} /><label htmlFor="ul-email-updates">Email updates</label></div>
+            <div className="ul-choice"><Checkbox id="ul-product-announcements" checked={secondChecked} onCheckedChange={value => setSecondChecked(value === true)} /><label htmlFor="ul-product-announcements">Product announcements</label></div>
+            <div className="ul-choice"><Checkbox id="ul-checkbox-mixed" defaultChecked="indeterminate" /><label htmlFor="ul-checkbox-mixed">Indeterminate</label></div>
+            <div className="ul-choice"><Checkbox id="ul-checkbox-locked" checked="indeterminate" disabled /><label htmlFor="ul-checkbox-locked">Disabled, indeterminate</label></div>
+          </fieldset></div>
+          <div className="ul-subsection"><h3>Radio buttons</h3><fieldset className="ul-choice-group">
+            <legend id="ul-density-legend">Density preference</legend>
+            <RadioGroup className="gap-1" aria-labelledby="ul-density-legend" value={radioChoice} onValueChange={value => setRadioChoice(value as typeof radioChoice)}>
+              <div className="ul-choice"><RadioGroupItem id="ul-density-standard" value="standard" /><label htmlFor="ul-density-standard">Standard</label></div>
+              <div className="ul-choice"><RadioGroupItem id="ul-density-unavailable" value="unavailable" disabled /><label htmlFor="ul-density-unavailable">Unavailable</label></div>
+              <div className="ul-choice"><RadioGroupItem id="ul-density-compact" value="compact" /><label htmlFor="ul-density-compact">Compact</label></div>
+            </RadioGroup>
+          </fieldset></div>
+          <div className="ul-subsection"><h3>Switch</h3><div className="ul-subsection-content">
+            <div className="ul-choice"><Switch id="ul-notifications" checked={switchOn} onCheckedChange={setSwitchOn} /><label htmlFor="ul-notifications">Enable notifications</label></div>
+            <div className="ul-choice"><Switch id="ul-switch-success" tone="success" defaultChecked /><label htmlFor="ul-switch-success">Success</label></div>
+            <div className="ul-choice"><Switch id="ul-switch-error" tone="error" defaultChecked /><label htmlFor="ul-switch-error">Error</label></div>
+            <div className="ul-choice"><Switch id="ul-switch-small" size="small" defaultChecked /><label htmlFor="ul-switch-small">Small</label></div>
+            <div className="ul-choice"><Switch id="ul-switch-locked" checked disabled /><label htmlFor="ul-switch-locked">Disabled</label></div>
+          </div></div>
           <div className="ul-subsection"><h3>Feedback</h3><div className="ul-subsection-content"><div className="ul-feedback-examples">{[
             { tone: 'info', message: 'This is an informational message.' },
             { tone: 'success', message: 'Your changes have been saved.' },
@@ -174,7 +240,10 @@ export function UiLibraryPage() {
             {messageActionStatus && <p className="ul-message-action-status" role="status">{messageActionStatus}</p>}
             <Button variant="outline" onClick={resetMessages}>Restore message samples</Button>
           </div></div>
-          <div className="ul-subsection"><h3>Dialog</h3><div className="ul-subsection-content"><div className="ul-button-row"><Button variant="outline" onClick={() => setDialogVariant('visible')}>Visible heading</Button><Button variant="outline" onClick={() => setDialogVariant('hidden')}>Visually hidden heading</Button></div><p className="ul-component-note">Both variants retain an accessible dialog name.</p></div></div>
+          <div className="ul-subsection"><h3>Dialog</h3><div className="ul-subsection-content"><div className="ul-button-row">
+            {(['small', 'medium', 'large'] as const).map(size => <Button key={size} variant="outline" onClick={() => setDialogVariant(size)}>{size[0].toUpperCase() + size.slice(1)} dialog</Button>)}
+            <Button variant="outline" onClick={() => setDialogVariant('hidden')}>Visually hidden heading</Button>
+          </div></div></div>
         </section>}
         {category === 'icons' && <section className="ul-section" id="ul-icons" aria-labelledby="ul-icons-heading">
           <h2 id="ul-icons-heading">Icons</h2>
@@ -193,8 +262,10 @@ export function UiLibraryPage() {
       </div>
     </main>
     {mobileOpen && <Dialog title="Navigation" hideHeading className="oc-navigation-dialog" onClose={() => setMobileOpen(false)}>{close => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={close} /></div>}</Dialog>}
-    {dialogVariant === 'visible' && <Dialog title="Dialog example" onClose={() => setDialogVariant(null)}><p>This is the existing dialog component. It supports Escape, focus containment, and returning focus to its trigger.</p><div className="ul-dialog-actions"><Button variant="default" onClick={() => setDialogVariant(null)}>Close dialog</Button></div></Dialog>}
-    {dialogVariant === 'hidden' && <Dialog title="Dialog example with a visually hidden heading" hideHeading onClose={() => setDialogVariant(null)}><p>The heading is visually hidden while the dialog keeps its accessible name.</p><div className="ul-dialog-actions"><Button variant="default" onClick={() => setDialogVariant(null)}>Close dialog</Button></div></Dialog>}
+    {dialogVariant && <Dialog title="Dialog example" size={dialogVariant === 'hidden' ? undefined : dialogVariant} hideHeading={dialogVariant === 'hidden'} onClose={() => setDialogVariant(null)}>{close => <>
+      <p>Review your changes before continuing.</p>
+      <div className="ul-dialog-actions oc-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" onClick={close}>Done</Button></div>
+    </>}</Dialog>}
     {toastVisible && <Feedback message="Toast feedback is visible." tone="success" toast onDismiss={() => setToastVisible(false)} />}
   </div>;
 }

@@ -42,7 +42,8 @@ export function readChatWorkspace(chatId: string): { participants: ChatParticipa
     if (!value.participants.every((item: ChatParticipant) => item && typeof item.email === 'string' &&
       (item.name === undefined || typeof item.name === 'string') && (item.role === 'view-only' || item.role === 'collaborator'))) return null;
     if (!value.turns.every((turn: SavedTurn) => turn && typeof turn.id === 'string' && typeof turn.prompt === 'string' &&
-      typeof turn.timestamp === 'string' && Array.isArray(turn.responses) && turn.responses.every(text => typeof text === 'string') &&
+      typeof turn.timestamp === 'string' &&
+      (turn.responses === undefined || (Array.isArray(turn.responses) && turn.responses.every(text => typeof text === 'string'))) &&
       (turn.precedingReply === undefined || typeof turn.precedingReply === 'string') &&
       (turn.collaborator === undefined || isCollaboratorMessage(turn.collaborator)) &&
       (turn.collaboratorMessages === undefined || (Array.isArray(turn.collaboratorMessages) && turn.collaboratorMessages.every(isCollaboratorMessage))))) return null;
@@ -59,7 +60,10 @@ export function readChatWorkspace(chatId: string): { participants: ChatParticipa
       return {
         participants: value.participants,
         turns: [
-          ...workspaceTurns.map(turn => savedById.get(turn.id) ?? turn),
+          ...workspaceTurns.map(turn => {
+            const saved = savedById.get(turn.id) ?? turn;
+            return turn.responses ? saved : { ...saved, responses: undefined };
+          }),
           ...turns.filter(turn => !seededIds.has(turn.id)),
         ],
       };

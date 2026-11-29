@@ -4,7 +4,7 @@ export type ChatTurn = {
   id: string;
   prompt: string;
   attachment?: string;
-  responses: string[];
+  responses?: string[];
   timestamp: string;
   sample?: boolean;
   presentation?: 'onechat' | 'agent';
@@ -71,6 +71,7 @@ export const collaborationTurns: ChatTurn[] = [
 ];
 
 export const workspaceChatId = 'group-research-workspace';
+export const workspaceChatHash = '#/onechat/14ae3ea6-e1ac-46b4-84e8-7717b90b1839';
 export const workspaceTurns: ChatTurn[] = [
   {
     ...collaborationTurns[0],
@@ -93,6 +94,7 @@ export const workspaceTurns: ChatTurn[] = [
   },
   {
     ...collaborationTurns[1],
+    responses: undefined,
     collaboratorMessages: [
       {
         name: 'Hannah Shaw',
@@ -125,10 +127,6 @@ export const workspaceTurns: ChatTurn[] = [
         text: 'I’ll put the two findings side by side and check whether either study measured both time pressure and participation.',
       },
     ],
-    responses: [
-      'Describe what each study measured before you explain where the findings differ. One set recorded decisions during a timed task, while the other asked people to recall how they usually decide. The difference might reflect the task, the measurement method, or both. Present time pressure as a possible explanation until you find a study that compares timed and untimed groups using the same measure.',
-    ],
-    presentation: 'agent',
     timestamp: 'June 26, 2026, 11:05 AM',
   },
   {

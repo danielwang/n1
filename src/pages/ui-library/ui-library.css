@@ -43,12 +43,82 @@
 .ul-example-tab-panel p { margin: 0; }
 .ul-form-samples { display: grid; gap: 8px; width: min(420px, 100%); }
 .ul-form-samples > label:first-child { color: var(--oc-text); font-size: 14px; line-height: 22px; font-weight: 600; }
+.ul-multi-select-sample { width: min(450px, 100%); }
+.ul-multi-select {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: 40px;
+  padding: 7px 39px 7px 13px;
+}
+
+.ul-multi-select:hover { border-color: var(--foreground); }
+.ul-multi-select:has(> .ul-multi-select-trigger:focus-visible) { outline: 2px solid var(--field-focus); outline-offset: -2px; }
+.ul-multi-select-trigger {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 9px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+}
+
+.ul-main .ul-multi-select-trigger:focus-visible { outline: none; }
+.ul-select-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 24px;
+  padding-inline: 9px var(--spacing-3xs);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-text-subtle) 16%, transparent);
+  font: 400 12px/18px var(--font-sans);
+}
+
+.ul-select-chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ul-select-chip-remove {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+
+.ul-select-chip-remove:hover { background: var(--color-border); }
+.ul-select-placeholder { color: var(--muted-foreground); }
+.ul-multi-select-menu { width: var(--radix-dropdown-menu-trigger-width); max-width: var(--radix-dropdown-menu-content-available-width); }
+.ul-multi-select-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--touch-target);
+  padding: var(--spacing-3xs) var(--spacing-xs);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.ul-multi-select-indicator { display: grid; flex: 0 0 16px; place-items: center; }
+
+@media (pointer: coarse) {
+  .ul-multi-select { min-height: var(--touch-target); }
+  .ul-select-chip-remove { width: var(--touch-target); height: var(--touch-target); }
+}
+.ul-input-states { gap: var(--spacing-lg); width: min(363px, 100%); padding-block-start: var(--spacing-xs); }
+.ul-input-validation { display: grid; gap: var(--spacing-xs); }
 .ul-choice-group { display: grid; gap: 4px; min-width: 220px; margin: 0; padding: 0; border: 0; }
 .ul-choice-group legend { margin-bottom: 4px; color: var(--oc-text); font-size: 14px; line-height: 22px; font-weight: 600; }
 .ul-choice { display: flex; align-items: center; min-height: 44px; color: var(--oc-text); font-size: 14px; line-height: 22px; }
 .ul-choice label { display: flex; align-items: center; min-height: 44px; cursor: pointer; }
-.ul-switch-example label { cursor: pointer; }
-.ul-switch-example { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: min(320px, 100%); min-height: 52px; color: var(--oc-text); font-size: 14px; line-height: 22px; }
 .ul-feedback-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .ul-feedback-example { min-height: 52px; width: min(560px, 100%); }
 .ul-feedback-examples { display: grid; width: min(560px, 100%); }

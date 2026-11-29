@@ -11,12 +11,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     <textarea
       ref={ref}
       data-slot="textarea"
-      className={unstyled ? className : cn(
-        'min-h-[98px] w-full min-w-0 rounded-lg border border-input bg-background px-[14px] py-4 text-sm leading-[22px] text-foreground outline-none',
-        'placeholder:text-[#919eab] hover:border-foreground focus:border-2 focus:border-[var(--field-focus)]',
-        'disabled:cursor-not-allowed disabled:bg-muted disabled:text-[#919eab] disabled:hover:border-input aria-invalid:border-2 aria-invalid:border-destructive',
-        className,
-      )}
+      className={unstyled ? className : cn('ui-field-control', className)}
       {...props}
     />
   ),

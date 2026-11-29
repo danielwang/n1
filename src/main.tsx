@@ -19,6 +19,7 @@ const AccountPage = lazy(() => import('./pages/account/AccountPage').then(module
 const UiLibraryPage = lazy(() => import('./pages/ui-library/UiLibraryPage').then(module => ({ default: module.UiLibraryPage })));
 const ManagementPage = lazy(() => import('./pages/management/ManagementPage').then(module => ({ default: module.ManagementPage })));
 import { AgentNavigationProvider } from './pages/onechat/AgentNavigationState';
+import { workspaceChatHash } from './pages/onechat/thread-data';
 import './branding';
 import './tailwind.css';
 // Keep the existing stylesheet cascade stable while page JavaScript loads by route.
@@ -49,6 +50,7 @@ import './components/ui/button.css';
 
 function Root() {
   const [hash, setHash] = useState(window.location.hash);
+  const legacyWorkspaceRoute = hash === '#/onechat/chat/workspace' || hash === '#/onechat/chat/workspace/';
 
   useEffect(() => {
     const keyboard = () => { document.documentElement.dataset.input = 'keyboard'; };
@@ -65,6 +67,12 @@ function Root() {
       window.removeEventListener('hashchange', onHashChange);
     };
   }, []);
+
+  useEffect(() => {
+    if (!legacyWorkspaceRoute) return;
+    window.history.replaceState(window.history.state, '', workspaceChatHash);
+    setHash(workspaceChatHash);
+  }, [legacyWorkspaceRoute]);
 
   if (!hash || hash === '#' || hash === '#/' || hash === '#/login' || hash === '#/login/') return <LoginPage />;
   if (hash === '#/connecting' || hash === '#/connecting/') return <ConnectingPage />;
@@ -95,7 +103,7 @@ function Root() {
   if (hash === '#/release-notes') return <ReleaseNotesPage />;
   if (hash === '#/onechat/agent' || hash === '#/onechat/agent/') return <AgentChatPage />;
   if (hash === '#/onechat/chat' || hash === '#/onechat/chat/') return <OneChatPage key="sample" showSample />;
-  if (hash === '#/onechat/chat/workspace' || hash === '#/onechat/chat/workspace/') return <OneChatPage key="workspace" showWorkspace />;
+  if (legacyWorkspaceRoute || hash === workspaceChatHash || hash === `${workspaceChatHash}/`) return <OneChatPage key="workspace" showWorkspace />;
   const linkedChat = /^#\/onechat\/chat\/([a-z0-9-]+)\/?$/.exec(hash);
   if (linkedChat) return <OneChatPage key={hash} linkedChatId={linkedChat[1]} />;
   return <OneChatPage key="welcome" />;

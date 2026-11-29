@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { X } from './solar-icons';
 import { Button } from './button';
+import dialogClose from '../../assets/notifications/close.svg';
 
 interface DialogProps {
   title: string;
@@ -9,10 +9,12 @@ interface DialogProps {
   className?: string;
   hideHeading?: boolean;
   closeIcon?: ReactNode;
+  size?: 'small' | 'medium' | 'large';
+  confirmation?: boolean;
 }
 
 // Native dialog supplies focus containment, Escape, and return-to-trigger focus.
-export function Dialog({ title, onClose, children, className = '', hideHeading = false, closeIcon = <X size={20} /> }: DialogProps) {
+export function Dialog({ title, onClose, children, className = '', hideHeading = false, closeIcon, size = 'small', confirmation = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [closing, setClosing] = useState(false);
@@ -38,7 +40,9 @@ export function Dialog({ title, onClose, children, className = '', hideHeading =
     };
   }, []);
 
-  return <dialog ref={ref} className={`oc-dialog ${className}`} aria-labelledby={titleId} data-state={closing ? 'closed' : 'open'}
+  const layout = hideHeading || closeIcon ? 'custom' : confirmation ? 'confirmation' : 'standard';
+
+  return <dialog ref={ref} className={`oc-dialog ${className}`} aria-labelledby={titleId} data-layout={layout} data-size={size} data-state={closing ? 'closed' : 'open'}
     onTransitionEnd={event => {
       if (closing && event.target === event.currentTarget && event.propertyName === 'opacity') {
         window.clearTimeout(closeTimer.current);
@@ -52,7 +56,7 @@ export function Dialog({ title, onClose, children, className = '', hideHeading =
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) requestClose();
     }}>
     {hideHeading ? <h2 id={titleId} className="oc-sr-only">{title}</h2> : <div className="oc-dialog-heading"><h2 id={titleId}>{title}</h2>
-      <Button size="icon" aria-label={`Close ${title}`} onClick={requestClose}>{closeIcon}</Button>
+      {!confirmation && <Button size="icon" aria-label={`Close ${title}`} onClick={requestClose}>{closeIcon ?? <img src={dialogClose} alt="" width="24" height="24" />}</Button>}
     </div>}
     {typeof children === 'function' ? children(requestClose) : children}
   </dialog>;

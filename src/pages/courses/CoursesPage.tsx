@@ -1,7 +1,7 @@
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Bell, FolderPlus, Menu, Trash2 } from '../../components/ui/solar-icons';
+import { Bell, FolderPlus, Menu } from '../../components/ui/solar-icons';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Dialog } from '../../components/ui/dialog';
@@ -45,7 +45,7 @@ function CourseEditor({ course, onSave, onClose }: { course?: Course; onSave: (n
     if (!name.trim()) { setError('Enter a course name.'); input.current?.focus(); return; }
     onSave(name.trim(), description.trim());
   };
-  return <Dialog title={course ? 'Rename course' : 'Create course'} className="pj-dialog" onClose={onClose}>{close => <form className="pj-form" onSubmit={submit} noValidate>
+  return <Dialog title={course ? 'Rename course' : 'Create course'} size="medium" className="pj-dialog" onClose={onClose}>{close => <form className="pj-form" onSubmit={submit} noValidate>
     <p>Keep lessons, notes, and assignments in one place.</p>
     <label htmlFor={`${id}-name`}>Course name <span>Required</span></label>
     <Input autoFocus ref={input} id={`${id}-name`} value={name} maxLength={80} required aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} placeholder="e.g. Introduction to Biology" onChange={event => { setName(event.target.value); setError(''); }} />
@@ -53,7 +53,7 @@ function CourseEditor({ course, onSave, onClose }: { course?: Course; onSave: (n
     <label htmlFor={`${id}-description`}>Description <span>Optional</span></label>
     <Textarea id={`${id}-description`} value={description} maxLength={240} rows={3} placeholder="What will you study?" onChange={event => setDescription(event.target.value)} />
     <p className="pj-form-note">Saved in this browser. No learning platform is connected.</p>
-    <div className="pj-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" type="submit">{course ? 'Save changes' : 'Create course'}</Button></div>
+    <div className="pj-dialog-actions oc-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button variant="default" type="submit">{course ? 'Save changes' : 'Create course'}</Button></div>
   </form>}</Dialog>;
 }
 
@@ -131,11 +131,11 @@ export function CoursesPage() {
       <h3>Modules</h3>
       {selected.modules.length ? <ol>{selected.modules.map(module => <li key={module}>{module}</li>)}</ol> : <p>No modules have been added to this local course.</p>}
       <p className="pj-form-note">Course content is sample data. No learning platform is connected.</p>
-      <div className="pj-dialog-actions"><Button variant="default" onClick={() => setDialog(null)}>Done</Button></div>
+      <div className="pj-dialog-actions oc-dialog-actions"><Button variant="default" onClick={() => setDialog(null)}>Done</Button></div>
     </Dialog>}
-    {dialog?.type === 'delete' && selected && <Dialog title="Delete course?" className="pj-dialog" onClose={() => setDialog(null)}>{close => <>
-      <div className="pj-delete-symbol"><Trash2 size={24} /></div><p>Delete <strong>{selected.name}</strong> from this local demo? This cannot be undone.</p>
-      <div className="pj-dialog-actions"><Button autoFocus variant="outline" onClick={close}>Cancel</Button><Button className="pj-danger" onClick={() => { save(courses.filter(course => course.id !== selected.id)); finish('Course deleted from this local workspace.'); }}>Delete course</Button></div>
+    {dialog?.type === 'delete' && selected && <Dialog title="Delete course?" confirmation className="pj-dialog" onClose={() => setDialog(null)}>{close => <>
+      <p>Delete <strong>{selected.name}</strong>? This cannot be undone.</p>
+      <div className="pj-dialog-actions oc-dialog-actions"><Button autoFocus variant="outline" onClick={close}>Cancel</Button><Button variant="destructive" onClick={() => { save(courses.filter(course => course.id !== selected.id)); finish('Course deleted from this local workspace.'); }}>Delete course</Button></div>
     </>}</Dialog>}
     {info && <Dialog title={info.title} onClose={() => setInfo(null)}><p>{info.message}</p></Dialog>}
     <Feedback message={status} tone="success" toast onDismiss={() => setStatus('')} />
