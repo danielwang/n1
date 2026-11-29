@@ -1,3 +1,5 @@
+import { collaborationTurns, sampleTurn, workspaceChatId } from './thread-data';
+
 export interface Conversation {
   id: string;
   title: string;
@@ -8,6 +10,9 @@ export interface Conversation {
 
 // Local demonstration content replaces the reference's lorem ipsum titles.
 export const conversations: Conversation[] = [
+  { id: workspaceChatId, title: 'Group research workspace', group: 'Today', prompt: collaborationTurns[0].prompt },
+  { id: collaborationTurns[0].id, title: 'Plan our group research', group: 'Today', prompt: collaborationTurns[0].prompt },
+  { id: sampleTurn.id, title: 'Compare news coverage', group: 'Today', prompt: sampleTurn.prompt },
   { id: 'research', title: 'Plan a literature review', group: 'Today', prompt: 'Help me plan a literature review for my research project.' },
   { id: 'lecture', title: 'Summarise my lecture notes', group: 'Today', prompt: 'Help me turn my lecture notes into a concise study guide.' },
   { id: 'proposal', title: 'Refine my research proposal', group: 'Today', prompt: 'What should I consider when refining my research proposal?' },

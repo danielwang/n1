@@ -6,8 +6,8 @@ export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
-export function DropdownMenuContent({ className, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
-  return <DropdownMenuPrimitive.Portal>
+export function DropdownMenuContent({ className, container, ...props }: ComponentProps<typeof DropdownMenuPrimitive.Content> & Pick<ComponentProps<typeof DropdownMenuPrimitive.Portal>, 'container'>) {
+  return <DropdownMenuPrimitive.Portal container={container}>
     <DropdownMenuPrimitive.Content data-slot="dropdown-menu-content" className={cn(className)} {...props} />
   </DropdownMenuPrimitive.Portal>;
 }

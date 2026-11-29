@@ -1,0 +1,289 @@
+.oc-dialog.af-sharing-dialog {
+  width: min(600px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  font: 14px/22px "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.af-sharing-dialog .oc-dialog-heading {
+  min-height: 71px;
+  padding: 0 14px 0 25px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.af-sharing-dialog .oc-dialog-heading h2 {
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.af-sharing-body {
+  padding: 14px 24px 8px 25px;
+}
+
+.af-sharing-dialog--private .af-sharing-body { padding-bottom: 40px; }
+.af-sharing-dialog--configure .af-sharing-body { padding-bottom: 9px; }
+.af-sharing-dialog--manage .af-sharing-body { padding-bottom: 43px; }
+
+.af-sharing-section + .af-sharing-section {
+  margin-top: 24px;
+  padding-top: 25px;
+  background: url("../../assets/onechat/artifact-share/divider.svg") repeat-x left top;
+}
+
+.af-sharing-section h3,
+.af-sharing-settings > label {
+  display: block;
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.af-sharing-settings > label { margin-bottom: 8px; }
+
+.af-sharing-access {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.af-sharing-access-icon {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  height: 40px;
+}
+
+.af-sharing-audience { flex: 1; min-width: 0; }
+
+.af-sharing-access-select {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.af-sharing-access-select select {
+  appearance: none;
+  position: relative;
+  min-height: 28px;
+  padding: 3px 28px 3px 8px;
+  width: 93px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(145 158 171 / 8%);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.af-sharing-access-select[data-access="link"] select { width: 168px; }
+
+.af-sharing-access-select img {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 6px;
+  pointer-events: none;
+}
+
+.af-sharing-access p {
+  margin: 4px 0 0;
+  padding-inline-start: 8px;
+  color: var(--color-text-muted);
+}
+
+.af-sharing-message { margin: 12px 0 0; }
+
+.af-sharing-enabled {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: 9px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #d8f5e3;
+  color: #07683b;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.af-sharing-expiration-chevron {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 10px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.af-sharing-permissions { margin-top: 12px; }
+
+.af-sharing-permissions > div {
+  display: flex;
+  align-items: center;
+}
+
+.af-sharing-dialog--configure .af-sharing-permissions > div + div { margin-top: 12px; }
+
+.af-sharing-permissions label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.af-sharing-link h3 { margin-bottom: 12px; }
+
+.af-sharing-url {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.af-sharing-url-field { position: relative; }
+
+.af-sharing-url-field input {
+  height: 40px;
+  padding-inline-end: 42px;
+  background: #f6f7f8;
+  text-overflow: ellipsis;
+}
+
+.af-sharing-url-field a {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 40px;
+  place-items: center end;
+  padding-inline-end: 4px;
+  border-radius: 8px;
+}
+
+.af-sharing-url .af-sharing-copy {
+  min-width: 94px;
+  padding-inline: 12px;
+  background: var(--color-border);
+}
+
+.af-sharing-url .af-sharing-copy:hover { background: var(--color-border-strong); }
+
+.af-sharing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-top: 1px solid var(--color-border);
+  padding: 16px 24px 16px 25px;
+}
+
+.af-sharing-footer .af-sharing-stop {
+  border-color: #f38a7d;
+  color: #b4232e;
+}
+
+.af-sharing-error {
+  margin: 12px 0 0;
+  color: #9b1435;
+}
+
+.af-sharing-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-inline-start: auto;
+}
+
+.af-sharing-dialog :is(select, input):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 530px) {
+  .af-sharing-access { flex-wrap: wrap; }
+  .af-sharing-audience { flex-basis: calc(100% - 52px); }
+  .af-sharing-enabled { margin-inline-start: 52px; }
+}
+
+@media (max-width: 420px) {
+  .af-sharing-dialog .oc-dialog-heading { padding-inline: 16px 6px; }
+  .af-sharing-body, .af-sharing-footer { padding-inline: 16px; }
+  .af-sharing-access-select { width: 100%; }
+  .af-sharing-access-select select { max-width: 100%; }
+  .af-sharing-access-select[data-access="private"] { width: min(93px, 100%); }
+  .af-sharing-access-select[data-access="link"] { width: min(168px, 100%); }
+}
+
+@media (pointer: coarse) {
+  .af-sharing-access-select select,
+  .af-sharing-permissions [data-slot="checkbox"],
+  .af-sharing-permissions label,
+  .af-sharing-url-field input { min-height: 44px; }
+  .af-sharing-access-select img { top: 14px; }
+  .af-sharing-url-field a { width: 44px; }
+  .af-sharing-url-field input { padding-inline-end: 46px; }
+}
+
+.af-shared-view {
+  max-width: 980px;
+  margin-inline: auto;
+  padding: 24px 16px;
+  color: var(--color-text);
+  font: 16px/24px "Segoe UI", system-ui, sans-serif;
+}
+
+.af-shared-view h1 {
+  font-size: 24px;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+}
+
+.af-shared-view img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.af-shared-view pre {
+  overflow: auto;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+}
+
+.af-shared-comments {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.af-shared-comments h2 { margin: 0 0 16px; font-size: 20px; }
+
+.af-shared-comments ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.af-shared-comments li {
+  padding-block: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.af-shared-comments form {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.af-shared-comments [role="alert"] {
+  margin: 0;
+  color: #9b1435;
+}

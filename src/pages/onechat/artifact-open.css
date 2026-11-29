@@ -56,7 +56,9 @@
 .ao-popup-anchor { position: relative; flex-shrink: 0; }
 .ao-popover { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 180px; padding: 4px; border: 1px solid #dfe2e8; border-radius: 8px; background: #fff; color: #161c24; box-shadow: 0 8px 16px #919eab29; }
 .ao-popover button { width: 100%; justify-content: flex-start; padding: 6px 10px; text-align: left; }
-.ao-more { right: 0; left: auto; }
+.oc-card-actions-menu.ao-more { min-width: 136px; font: 14px/22px "Segoe UI", system-ui, sans-serif; }
+.ao-more [role="menuitem"] { cursor: pointer; }
+.ao-rename-actions { gap: 8px; }
 .ao-view-toggle { display: flex; gap: 2px; padding: 3px; border: 1px solid #c4cdd5; border-radius: 8px; background: #fff; }
 .ao-view-toggle button { width: 32px; height: 28px; min-height: 28px; padding: 4px; border-radius: 6px; }
 .ao-view-toggle img, .ao-panel-actions img { width: 20px; height: 20px; }

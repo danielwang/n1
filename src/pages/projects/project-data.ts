@@ -30,6 +30,14 @@ export interface ProjectConversation {
   messages: ProjectMessage[];
 }
 
+export type ProjectAccessRole = 'chat-only' | 'edit';
+
+export interface ProjectMember {
+  name: string;
+  email: string;
+  role: ProjectAccessRole;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -42,6 +50,7 @@ export interface Project {
   glyph?: ProjectGlyph;
   archived?: boolean;
   artifacts?: ProjectArtifact[];
+  members?: ProjectMember[];
 }
 
 export const projectStorageKey = 'n1-projects-v1';

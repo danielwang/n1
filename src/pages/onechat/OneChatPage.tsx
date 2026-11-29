@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, Menu, Bell, X } from '../../components/ui/solar-icons';
+import { Check, Menu, Bell, FileDownload, Library, Send, X } from '../../components/ui/solar-icons';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Feedback } from '../../components/ui/feedback';
 import { useNotifications } from '../../components/notifications/NotificationProvider';
 import { assets } from './assets';
@@ -12,8 +13,22 @@ import { ChatComposer } from './ChatComposer';
 import { useAgentNavigation } from './AgentNavigationState';
 import type { ChatAgent } from './agent-data';
 import { Asset, BudgetIndicator, SidebarContent, type Info } from './ChatShell';
+import { ChatTranscript, downloadChatText } from './ChatTranscript';
+import { ShareChatDialog } from './ShareChatDialog';
+import { collaborationTurns, getDemoResponses, sampleDraft, sampleTurn, workspaceChatId, workspaceTurns, type ChatTurn } from './thread-data';
+import { participantInitials, readChatWorkspace, readSharedChat, workspaceParticipants, writeSharedChat, type ChatParticipant } from './collaboration-data';
+import { artifacts, interactiveArtifact, readInteractiveArtifactTitle, type Artifact } from './artifact-data';
+import inviteIcon from '../../assets/onechat/collaboration/invite.svg';
+import helpDot from '../../assets/onechat/collaboration/help-dot.svg';
+import artifactsIcon from '../../assets/onechat/collaboration/artifacts.svg';
+import workspaceDots from '../../assets/onechat/collaboration/workspace-dots.svg';
+import { agentAssets } from './agent-data';
+import './chat-thread.css';
 
-export function OneChatPage() {
+const workspaceArtifactIds = ['interactive-demo', 'ai-trends', 'energy'];
+const workspaceArtifacts = artifacts.filter(artifact => workspaceArtifactIds.includes(artifact.id));
+
+export function OneChatPage({ showSample = false, showWorkspace = false, linkedChatId }: { showSample?: boolean; showWorkspace?: boolean; linkedChatId?: string }) {
   const notifications = useNotifications();
   const agentNavigation = useAgentNavigation();
   const [collapsed, setCollapsed] = useState(false);
@@ -21,17 +36,35 @@ export function OneChatPage() {
   const [info, setInfo] = useState<Info | null>(null);
   const [modelOpen, setModelOpen] = useState(false);
   const [privateMode, setPrivateMode] = useState(false);
-  const [prompt, setPrompt] = useState(agentNavigation.pendingConversation?.prompt || '');
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [artifactPanel, setArtifactPanel] = useState<'list' | Artifact | null>(null);
+  const [openedShare] = useState(() => {
+    if (linkedChatId) return readSharedChat(linkedChatId);
+    if (showWorkspace) return readChatWorkspace(workspaceChatId) ?? { participants: workspaceParticipants, turns: workspaceTurns };
+    return showSample ? readSharedChat(collaborationTurns[0].id) : null;
+  });
+  const [participants, setParticipants] = useState(openedShare?.participants ?? []);
+  const pending = agentNavigation.pendingConversation;
+  const [prompt, setPrompt] = useState(pending?.prompt ?? '');
   const [attachment, setAttachment] = useState<File | null>(null);
   const [error, setError] = useState('');
-  const [status, setStatusMessage] = useState('');
-  const [statusTone, setStatusTone] = useState<'info' | 'success'>('info');
-  const setStatus = (message: string, tone: 'info' | 'success' = 'info') => { setStatusMessage(message); setStatusTone(tone); };
+  const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | undefined>(agentNavigation.pendingConversation?.id);
+  const [selectedId, setSelectedId] = useState(openedShare?.turns[0].id ?? pending?.id ?? linkedChatId ?? (showSample ? collaborationTurns[0].id : undefined));
+  const [turns, setTurns] = useState<ChatTurn[]>(() => openedShare?.turns ?? (showSample ? collaborationTurns : []));
+  const [versions, setVersions] = useState<Record<string, number>>({});
+  const [skillSelected, setSkillSelected] = useState(false);
+  const [linkUnavailable, setLinkUnavailable] = useState(Boolean(linkedChatId && !openedShare));
+  const threaded = turns.length > 0;
+  const chatId = turns[0]?.id;
+  const workspace = chatId === workspaceChatId;
+  const canShare = threaded && !privateMode;
+  const compactComposer = canShare && !skillSelected;
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number>();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const followResponse = useRef(false);
 
   useEffect(() => {
     if (agentNavigation.pendingConversation) agentNavigation.setPendingConversation(null);
@@ -43,29 +76,91 @@ export function OneChatPage() {
     return () => { document.title = previous; window.clearTimeout(timerRef.current); };
   }, []);
 
+  useEffect(() => {
+    if (!showWorkspace || readChatWorkspace(workspaceChatId)) return;
+    try { writeSharedChat(workspaceChatId, workspaceParticipants, workspaceTurns); }
+    catch { /* The workspace still opens when browser storage is unavailable. */ }
+  }, [showWorkspace]);
+
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (scroll) scroll.scrollTop = followResponse.current ? scroll.scrollHeight : 0;
+  }, [turns]);
+
+  useEffect(() => {
+    if (!linkedChatId || selectedId !== linkedChatId) return;
+    const refresh = () => {
+      const shared = readSharedChat(linkedChatId);
+      setLinkUnavailable(!shared);
+      if (shared) { setParticipants(shared.participants); setTurns(shared.turns); }
+    };
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [linkedChatId, selectedId]);
+
   const reset = () => {
+    if (linkedChatId || showWorkspace) { window.location.hash = '/onechat'; return; }
     window.clearTimeout(timerRef.current);
+    followResponse.current = false;
+    setTurns([]); setVersions({}); setSkillSelected(false); setParticipants([]);
     setSubmitting(false); setPrompt(''); setAttachment(null); setSelectedId(undefined); setError(''); setStatus(''); setMobileOpen(false);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
   const select = (conversation: Conversation) => {
+    if (threaded && conversation.id === selectedId) {
+      setMobileOpen(false);
+      return;
+    }
+    if (conversation.id === workspaceChatId) {
+      window.location.hash = '/onechat/chat/workspace';
+      return;
+    }
     window.clearTimeout(timerRef.current); setSubmitting(false);
-    setSelectedId(conversation.id); setPrompt(conversation.prompt); setAttachment(null); setError('');
-    setStatus('Demo conversation selected. Its prompt is ready to edit; no messages are sent.');
+    followResponse.current = false;
+    setPrivateMode(false);
+    const sample = conversation.id === sampleTurn.id;
+    const shared = readSharedChat(conversation.id);
+    setParticipants(shared?.participants ?? []);
+    setTurns(shared?.turns ?? (conversation.id === collaborationTurns[0].id ? collaborationTurns : [sample ? sampleTurn : {
+      id: conversation.id, prompt: conversation.prompt, responses: getDemoResponses(conversation.prompt), timestamp: 'Sample conversation',
+    }]));
+    setVersions({}); setSkillSelected(sample);
+    setSelectedId(conversation.id); setPrompt(sample ? sampleDraft : ''); setAttachment(null); setError('');
+    setStatus('');
     setMobileOpen(false);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (submitting) return;
-    if (!prompt.trim()) { setStatus(''); setError('Enter a message before sending.'); inputRef.current?.focus(); return; }
+    const message = prompt.trim();
+    if (!message) { setStatus(''); setError('Enter a message before sending.'); inputRef.current?.focus(); return; }
+    const turn = {
+      id: crypto.randomUUID(), prompt: message, attachment: attachment?.name, responses: [],
+      timestamp: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date()),
+    };
+    followResponse.current = true;
     setError(''); setStatus(''); setSubmitting(true);
+    setPrompt(''); setAttachment(null);
+    setTurns(current => [...current, turn]);
+    if (!threaded) requestAnimationFrame(() => inputRef.current?.focus());
     timerRef.current = window.setTimeout(() => {
-      setSubmitting(false); setStatus('Demo only: your message has been kept locally. No request was sent to an AI service.', 'success');
+      const completedTurn = { ...turn, responses: getDemoResponses(message) };
+      const next = [...turns, completedTurn];
+      setTurns(next);
+      if (chatId) {
+        try {
+          const saved = readChatWorkspace(chatId);
+          if (saved) writeSharedChat(chatId, saved.participants, next);
+        } catch { setStatus('Couldn’t update the shared conversation.'); }
+      }
+      setSubmitting(false);
     }, 500);
   };
   const selectAgent = (agent: FeaturedAgent) => {
-    select({ id: `agent-${agent.id}`, title: agent.name, group: 'Today', prompt: agent.prompt });
+    reset();
+    setSelectedId(`agent-${agent.id}`);
+    setPrompt(agent.prompt);
     setStatus(`${agent.name} selected. Edit the suggested prompt to begin. This is a local demo; no AI service is connected.`);
   };
   const openAgent = (agent: ChatAgent) => {
@@ -73,53 +168,118 @@ export function OneChatPage() {
     setMobileOpen(false);
     window.location.hash = '/onechat/agent';
   };
-  const sidebarProps = { onSelectAgent: openAgent, onNewChat: reset, onSelect: select, onInfo: setInfo, selectedId, onNotifications: notifications.open, unreadCount: notifications.unreadCount, notificationsOpen: notifications.isOpen };
+  const exportChat = () => {
+    const text = turns.map(turn => [
+      turn.precedingReply ? `ONEchat: ${turn.precedingReply}` : '',
+      `You: ${turn.prompt}`,
+      turn.attachment ? `Attachment: ${turn.attachment}` : '',
+      ...(turn.collaboratorMessages?.map(message => `${message.name}: ${message.text}`) ?? []),
+      turn.responses.length ? `AI Assistant: ${turn.responses[versions[turn.id] ?? 0]}` : '',
+    ].filter(Boolean).join('\n')).join('\n\n');
+    downloadChatText(text, 'onechat-conversation.txt');
+  };
+  const saveParticipants = (next: ChatParticipant[]) => {
+    if (!chatId) return;
+    writeSharedChat(chatId, next, turns);
+    setParticipants(next);
+  };
+  const sidebarProps = { onSelectAgent: openAgent, onNewChat: reset, onSelect: select, onInfo: setInfo, selectedId, defaultMode: showSample ? 'agents' as const : 'chats' as const, onNotifications: notifications.open, unreadCount: notifications.unreadCount, notificationsOpen: notifications.isOpen };
 
-  return <div className={`onechat ${collapsed ? 'oc-is-collapsed' : ''}`}>
+  if (linkUnavailable) return <main className="oc-unavailable-chat"><h1>Invitation link unavailable</h1><p>Ask the conversation owner for a new link.</p><a href="#/onechat">Go to ONEchat</a></main>;
+
+  const toolbar = (
+  <header className="oc-toolbar">
+    <div className="oc-toolbar-controls">
+      <Button size="icon" className="oc-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></Button>
+      {collapsed && <Button size="icon" className="oc-desktop-menu" aria-label="Expand navigation" onClick={() => setCollapsed(false)}><Menu size={22} /></Button>}
+      {canShare ? <Button size="small" className="oc-collaborative-invite" disabled={submitting} aria-haspopup="dialog" aria-expanded={inviteOpen} onClick={() => setInviteOpen(true)}>
+        <Asset src={inviteIcon} />Invite
+      </Button> : <Button variant="outline" className="oc-model-selector" aria-haspopup="dialog" aria-expanded={modelOpen} onClick={() => setModelOpen(true)}>
+        <Asset src={assets.model} /><span>GPT 5.1</span><Asset src={assets.chevron} />
+      </Button>}
+      {participants.length > 0 && canShare && <Button size="small" className="oc-participant-list"
+        aria-label={`Manage ${participants.length} collaborators`} aria-haspopup="dialog" disabled={submitting} onClick={() => setInviteOpen(true)}>
+        {participants.slice(0, 3).map(person => <span key={person.email} className="oc-participant-initials" aria-hidden="true" title={person.name || person.email}>{participantInitials(person.name || person.email)}</span>)}
+        {participants.length > 3 && <span aria-hidden="true">+{participants.length - 3}</span>}
+      </Button>}
+      <div className="oc-toolbar-actions">
+        <Button size="icon" aria-label="New chat" title="New chat" onClick={reset}><Asset src={assets.toolbarNew} /></Button>
+        {canShare && <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild><Button size="icon" className="oc-chat-options" aria-label="Conversation options"><Asset src={workspaceDots} /></Button></DropdownMenuTrigger>
+          <DropdownMenuContent className="oc-card-actions-menu" align="start" sideOffset={4}>
+            <DropdownMenuGroup><DropdownMenuItem className="ui-button" onSelect={exportChat}><FileDownload size={18} />Export chat</DropdownMenuItem></DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>}
+        {threaded && privateMode && <Button size="icon" aria-label="Export chat" title="Export chat" onClick={exportChat}><FileDownload size={20} /></Button>}
+        {!threaded && <Button size="icon" aria-label="Private chat" aria-pressed={privateMode} title="Private chat" onClick={() => { setPrivateMode(!privateMode); setStatus(`${privateMode ? 'Standard' : 'Private'} mode selected. This local prototype sends no messages and saves no chat history.`); }}><Asset src={assets.incognito} /></Button>}
+      </div>
+    </div>
+    <div className="oc-toolbar-end"><Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}><Bell size={20} />{notifications.unreadCount > 0 && <span className="nf-trigger-count">{notifications.unreadCount}</span>}</Button>
+      {workspace && <Button size="icon" className="oc-workspace-artifacts" aria-label={`Chat artifacts, ${workspaceArtifacts.length} items`} aria-haspopup="dialog" onClick={() => setArtifactPanel('list')}>
+        <Asset src={artifactsIcon} /><span aria-hidden="true">{workspaceArtifacts.length}</span>
+      </Button>}
+      <BudgetIndicator />
+    </div>
+  </header>
+  );
+
+  return <div className={`onechat ${threaded ? 'oc-thread-page' : ''} ${canShare ? 'oc-collaborative-thread' : ''} ${workspace ? 'oc-research-workspace' : ''} ${collapsed ? 'oc-is-collapsed' : ''}`}>
     <a href="#oc-main" className="oc-skip-link" onClick={event => { event.preventDefault(); document.getElementById('oc-main')?.focus(); }}>Skip to chat</a>
     <aside className="oc-sidebar" aria-label="Chat sidebar">
       <SidebarContent {...sidebarProps} collapsed={collapsed} onClose={() => setCollapsed(value => !value)} />
     </aside>
     <main className="oc-main" id="oc-main" tabIndex={-1}>
-      <header className="oc-toolbar">
-        <div className="oc-toolbar-controls">
-          <Button size="icon" className="oc-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></Button>
-          {collapsed && <Button size="icon" className="oc-desktop-menu" aria-label="Expand navigation" onClick={() => setCollapsed(false)}><Menu size={22} /></Button>}
-          <Button variant="outline" className="oc-model-selector" aria-haspopup="dialog" aria-expanded={modelOpen} onClick={() => setModelOpen(true)}>
-            <Asset src={assets.model} /><span>GPT 5.1</span><Asset src={assets.chevron} />
-          </Button>
-          <div className="oc-toolbar-actions">
-            <Button size="icon" aria-label="New chat" title="New chat" onClick={reset}><Asset src={assets.toolbarNew} /></Button>
-            <Button size="icon" aria-label="Private chat" aria-pressed={privateMode} title="Private chat" onClick={() => { setPrivateMode(!privateMode); setStatus(`${privateMode ? 'Standard' : 'Private'} mode selected. This local prototype sends no messages and saves no chat history.`); }}><Asset src={assets.incognito} /></Button>
-          </div>
-        </div>
-        <div className="oc-toolbar-end"><Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}><Bell size={20} />{notifications.unreadCount > 0 && <span className="nf-trigger-count">{notifications.unreadCount}</span>}</Button><BudgetIndicator /></div>
-      </header>
-      <div className="oc-welcome">
-        <h1>Good morning, <span>Daniel</span>!</h1>
+      {!workspace && toolbar}
+      {threaded && <div className="oc-transcript-scroll" ref={scrollRef}>
+        {workspace && toolbar}
+        <section className="oc-thread-width oc-transcript" aria-labelledby="oc-thread-heading">
+          <h1 id="oc-thread-heading" className="oc-sr-only">{workspace ? 'Group research workspace' : 'Chat conversation'}</h1>
+          {turns.map(turn => <ChatTranscript key={turn.id} turn={turn} version={versions[turn.id] ?? 0} onVersionChange={version => setVersions(current => ({ ...current, [turn.id]: version }))} onInfo={setInfo} />)}
+        </section>
+      </div>}
+      <div className={threaded ? 'oc-thread-width oc-thread-dock' : 'oc-welcome'}>
+        {!threaded && <h1>Good morning, <span>Daniel</span>!</h1>}
         <div className="oc-composer-area">
           <input ref={fileRef} type="file" hidden onChange={event => {
               const file = event.target.files?.[0]; event.target.value = '';
               if (!file) return;
               if (file.size > 10 * 1024 * 1024) { setStatus(''); setError('Choose an attachment smaller than 10 MB.'); return; }
-              setError(''); setAttachment(file); setStatus('Attachment selected locally. It will not be uploaded.');
+              setError(''); setAttachment(file); setStatus('Attachment added.');
             }} />
-          <ChatComposer value={prompt} onChange={value => { setPrompt(value.slice(0, 4000)); setError(''); }} onSubmit={submit} inputRef={inputRef} placeholder="Let’s discover what only you could ask" error={error} errorId="oc-prompt-error" busy={submitting}
+          <ChatComposer value={prompt} onChange={value => { setPrompt(value.slice(0, 4000)); setError(''); }} onSubmit={submit} inputRef={inputRef} placeholder={threaded ? 'Type a message' : 'Let’s discover what only you could ask'} error={error} errorId="oc-prompt-error" busy={submitting}
+            className={compactComposer ? 'oc-collaborative-composer' : ''} stacked={threaded && !compactComposer} emptyAction={threaded ? 'send' : 'voice'}
+            sendIcon={compactComposer ? <Asset src={agentAssets.send} /> : threaded ? <Send size={20} /> : undefined}
+            attachmentControls={skillSelected && <Button className="oc-skill-chip" aria-label="Remove Advanced Math skill" onClick={() => { setSkillSelected(false); setStatus('Advanced Math removed from this chat.'); }}><Library size={18} /><span>Advanced Math</span><X size={16} /></Button>}
             onAttach={() => fileRef.current?.click()}
-            onDictate={() => setInfo({ title: 'Dictation', message: 'Dictation is shown in the design but is not connected in this prototype. Your microphone has not been accessed.' })}
+            onDictate={() => setInfo({ title: 'Dictation unavailable', message: 'Type your message in the composer to continue.' })}
             onVoice={() => setInfo({ title: 'Voice chat', message: 'Voice chat is shown in the design but is not connected in this prototype. Your microphone has not been accessed.' })} />
           {attachment && <div className="oc-attachment"><span>{attachment.name}</span><Button size="icon" aria-label="Remove attachment" onClick={() => setAttachment(null)}><X size={16} /></Button></div>}
           <div className="oc-feedback-area">
             <Feedback id="oc-prompt-error" message={error} tone="error" />
-            <Feedback message={error ? '' : submitting ? 'Preparing your local demo message…' : status} tone={submitting ? 'loading' : statusTone} onDismiss={submitting ? undefined : () => setStatus('')} />
+            <Feedback message={error ? '' : status} onDismiss={() => setStatus('')} />
           </div>
         </div>
       </div>
-      <FeaturedAgents onSelect={selectAgent} onBrowse={() => { window.location.hash = '/onechat/agents'; }} />
-      <Button size="icon" className="oc-help" aria-label="Help and prototype information" onClick={() => setInfo({ title: 'About this prototype', message: 'ONEchat is a local interface demonstration. Messages, attachments, private mode, and the budget indicator are simulated. No AI service, authentication, or microphone is connected.' })}><Asset src={assets.help} /></Button>
+      {!threaded && <FeaturedAgents onSelect={selectAgent} onBrowse={() => { window.location.hash = '/onechat/agents'; }} />}
+      {!workspace && <Button size="icon" className={`oc-help${canShare ? ' oc-collaborative-help' : ''}`} aria-label="Help"
+        onClick={() => setInfo({ title: 'Chat help', message: `Press Enter to send a message or Shift+Enter to start a new line.${canShare ? ' Choose Invite to manage who can join your conversation.' : ''}` })}>
+        <Asset src={assets.help} />{canShare && <Asset className="oc-help-dot" src={helpDot} />}
+      </Button>}
     </main>
     {mobileOpen && <Dialog title="Navigation" hideHeading className="oc-navigation-dialog" onClose={() => setMobileOpen(false)}>{close => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={close} /></div>}</Dialog>}
     {modelOpen && <Dialog title="Chat model" className="oc-model-dialog" onClose={() => setModelOpen(false)}><Button className="oc-model-option" onClick={() => setModelOpen(false)}><Asset src={assets.model} /><span>GPT 5.1</span><Check size={18} /><span className="oc-sr-only">Selected</span></Button><p>Model selection is simulated. No AI service is connected.</p></Dialog>}
-    {info && <Dialog title={info.title} onClose={() => setInfo(null)}>{close => <><p>{info.message}</p><div className="oc-dialog-footer"><a href="#/">Return to idea workspace</a><Button variant="outline" onClick={close}>Close</Button></div></>}</Dialog>}
+    {inviteOpen && chatId && canShare && <ShareChatDialog chatId={chatId} participants={participants} onSave={saveParticipants} onClose={() => setInviteOpen(false)} />}
+    {artifactPanel && <Dialog title={artifactPanel === 'list' ? 'Chat artifacts' : artifactPanel.title} onClose={() => setArtifactPanel(null)}>
+      {artifactPanel === 'list' ? <ul className="oc-workspace-artifact-list">
+        {workspaceArtifacts.map(artifact => {
+          const interactive = artifact.id === interactiveArtifact.id;
+          const content = <><Asset src={artifact.icon} /><span>{interactive ? readInteractiveArtifactTitle() : artifact.title}</span></>;
+          return <li key={artifact.id}>{interactive
+            ? <a className="ui-button ui-button--outline" href="#/onechat/artifacts/interactive-demo">{content}</a>
+            : <Button variant="outline" onClick={() => setArtifactPanel(artifact)}>{content}</Button>}</li>;
+        })}
+      </ul> : <><p>{artifactPanel.description}</p><Button variant="outline" onClick={() => setArtifactPanel('list')}>Back to chat artifacts</Button></>}
+    </Dialog>}
+    {info && <Dialog title={info.title} onClose={() => setInfo(null)}>{close => <><p className="oc-thread-dialog-message">{info.message}</p><div className="oc-dialog-footer">{!threaded && <a href="#/">Return to idea workspace</a>}<Button variant="outline" onClick={close}>Close</Button></div></>}</Dialog>}
   </div>;
 }

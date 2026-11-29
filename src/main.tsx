@@ -6,6 +6,7 @@ const OneChatPage = lazy(() => import('./pages/onechat/OneChatPage').then(module
 const AgentChatPage = lazy(() => import('./pages/onechat/AgentChatPage').then(module => ({ default: module.AgentChatPage })));
 const AgentDirectoryPage = lazy(() => import('./pages/onechat/AgentDirectoryPage').then(module => ({ default: module.AgentDirectoryPage })));
 const ArtifactsPage = lazy(() => import('./pages/onechat/ArtifactsPage').then(module => ({ default: module.ArtifactsPage })));
+const SharedArtifactPage = lazy(() => import('./pages/onechat/SharedArtifactPage').then(module => ({ default: module.SharedArtifactPage })));
 const ArtifactOpenPage = lazy(() => import('./pages/onechat/ArtifactOpenPage').then(module => ({ default: module.ArtifactOpenPage })));
 const ProjectsPage = lazy(() => import('./pages/projects/ProjectsPage').then(module => ({ default: module.ProjectsPage })));
 const CoursesPage = lazy(() => import('./pages/courses/CoursesPage').then(module => ({ default: module.CoursesPage })));
@@ -87,11 +88,17 @@ function Root() {
     return <ProjectsPage projectId={projectId} />;
   }
   if (hash === '#/onechat/artifacts' || hash === '#/onechat/artifacts/') return <ArtifactsPage />;
+  const sharedArtifact = /^#\/onechat\/artifacts\/shared\/([a-z0-9-]+)\/([a-z0-9-]+)\/?$/.exec(hash);
+  if (sharedArtifact) return <SharedArtifactPage key={hash} artifactId={sharedArtifact[1]} token={sharedArtifact[2]} />;
   if (hash === '#/onechat/artifacts/interactive-demo') return <ArtifactOpenPage />;
   if (hash === '#/onechat/agents' || hash === '#/onechat/agents/') return <AgentDirectoryPage />;
   if (hash === '#/release-notes') return <ReleaseNotesPage />;
   if (hash === '#/onechat/agent' || hash === '#/onechat/agent/') return <AgentChatPage />;
-  return <OneChatPage />;
+  if (hash === '#/onechat/chat' || hash === '#/onechat/chat/') return <OneChatPage key="sample" showSample />;
+  if (hash === '#/onechat/chat/workspace' || hash === '#/onechat/chat/workspace/') return <OneChatPage key="workspace" showWorkspace />;
+  const linkedChat = /^#\/onechat\/chat\/([a-z0-9-]+)\/?$/.exec(hash);
+  if (linkedChat) return <OneChatPage key={hash} linkedChatId={linkedChat[1]} />;
+  return <OneChatPage key="welcome" />;
 }
 
 createRoot(document.getElementById('root')!).render(

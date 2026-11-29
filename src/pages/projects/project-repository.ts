@@ -24,6 +24,13 @@ function validProject(value: unknown): value is Project {
   if (!record(value) || !text(value.id) || !value.id || !text(value.name) || !value.name.trim() || !text(value.description) || !text(value.instructions) || !validDate(value.createdAt) || !validDate(value.updatedAt)) return false;
   if (!Array.isArray(value.files) || !value.files.every(file => record(file) && text(file.id) && text(file.name) && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && text(file.type) && validDate(file.addedAt)) || !unique(value.files)) return false;
   if (!Array.isArray(value.conversations) || !value.conversations.every(chat => record(chat) && text(chat.id) && text(chat.title) && validDate(chat.updatedAt) && Array.isArray(chat.messages) && chat.messages.every(message => record(message) && text(message.id) && text(message.text) && validDate(message.createdAt)) && unique(chat.messages)) || !unique(value.conversations)) return false;
+  if (value.members !== undefined) {
+    if (!Array.isArray(value.members) || !value.members.every(member =>
+      record(member) && text(member.name) && text(member.email) && member.email.trim() &&
+      (member.role === 'chat-only' || member.role === 'edit'),
+    )) return false;
+    if (new Set(value.members.map(member => member.email.toLowerCase())).size !== value.members.length) return false;
+  }
   return true;
 }
 

@@ -22,8 +22,9 @@ export interface Artifact {
 
 // Titles, summaries, timestamp labels and resolved icon overrides are from Figma 20427:47955.
 // Demo years make the yearless timestamps sortable and keep the interactive demo first.
+export const interactiveArtifact: Artifact = { id: 'interactive-demo', title: 'Interactive Artifact Demo', type: 'Code', icon: code, updatedAt: '2026-03-29T11:33:00Z', categories: ['Code', 'HTML'], description: 'A single-page website maintenance notice with a live preview and downloadable HTML.' };
 export const artifacts: Artifact[] = [
-  { id: 'interactive-demo', title: 'Interactive Artifact Demo', type: 'Code', icon: code, updatedAt: '2026-03-29T11:33:00Z', categories: ['Code', 'HTML'], description: 'A single-page website maintenance notice with a live preview and downloadable HTML.' },
+  interactiveArtifact,
   { id: 'ai-trends', title: 'AI Trends Shaping 2025', type: 'Markdown', icon: markdown, updatedAt: '2025-12-12T18:30:00Z', categories: [], description: 'A concise overview of AI trends, adoption drivers, and the likely impact on work, products, and society.' },
   { id: 'blockchain', title: 'Blockchain Beyond Digital Currency', type: 'Deep Research', icon: research, updatedAt: '2025-11-02T16:44:00Z', categories: ['Deep Research'], description: 'Explore how blockchain is reshaping supply chains, identity, healthcare, and finance beyond digital currency.' },
   { id: 'energy', title: 'Sustainable Energy Solutions', type: 'HTML / Javascript', icon: code, updatedAt: '2025-01-01T01:00:00Z', categories: ['HTML', 'Code'], description: 'A practical overview of clean energy systems, storage, and the technologies driving the transition.' },
@@ -40,6 +41,22 @@ export const artifacts: Artifact[] = [
 export const sharedArtifacts: Artifact[] = [artifacts[2], artifacts[3]];
 
 const archiveStorageKey = 'n1.artifacts.archived.v1';
+const interactiveTitleKey = 'n1.artifacts.interactive-demo.title';
+export const artifactTitleMaxLength = 120;
+
+export function readInteractiveArtifactTitle() {
+  try {
+    const title = localStorage.getItem(interactiveTitleKey)?.trim();
+    if (title && title.length <= artifactTitleMaxLength) return title;
+  } catch {
+    // The demo can still open when browser storage is unavailable.
+  }
+  return interactiveArtifact.title;
+}
+
+export function writeInteractiveArtifactTitle(title: string) {
+  localStorage.setItem(interactiveTitleKey, title);
+}
 
 export function readArchivedArtifactIds(): string[] {
   let stored: unknown;

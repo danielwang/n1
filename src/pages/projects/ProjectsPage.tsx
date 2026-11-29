@@ -15,7 +15,8 @@ import { detailArt } from './detail-art';
 import { useProjects } from './useProjects';
 import { ProjectActions } from './ProjectActions';
 import { ProjectDetail } from './ProjectDetail';
-import { DeleteProjectDialog, ProjectConversationDialog, ProjectEditor, RemoveFileDialog, ShareProjectDialog } from './ProjectDialogs';
+import { DeleteProjectDialog, ProjectConversationDialog, ProjectEditor, RemoveFileDialog } from './ProjectDialogs';
+import { ShareProjectDialog } from './ShareProjectDialog';
 import './projects.css';
 
 type ProjectDialog =
@@ -131,7 +132,8 @@ export function ProjectsPage({ projectId }: { projectId?: string }) {
       if (projectId === dialogProject.id) window.location.hash = projectUrl().slice(1);
       requestAnimationFrame(() => main.current?.querySelector<HTMLElement>('h1')?.focus());
     }} />}
-    {dialog?.type === 'share' && dialogProject && <ShareProjectDialog project={dialogProject} onClose={() => setDialog(null)} />}
+    {dialog?.type === 'share' && dialogProject && <ShareProjectDialog project={dialogProject} onClose={() => setDialog(null)}
+      onSave={async members => { await store.saveMembers(dialogProject.id, members); finish('Project access updated.'); }} />}
     {dialog?.type === 'remove-file' && dialogProject && <RemoveFileDialog file={dialog.file} onClose={() => setDialog(null)} onRemove={async () => {
       await store.removeFile(dialogProject.id, dialog.file.id); finish('File reference removed. The original file is unchanged.');
       requestAnimationFrame(() => main.current?.querySelector<HTMLButtonElement>('.pj-add-files')?.focus());

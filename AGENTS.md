@@ -42,7 +42,7 @@ The assumed product journey is: capture an idea, review its audience and validat
 - Use client-side state for interactions. Use `localStorage` only when persistence improves the demonstration.
 - Simulate relevant loading, empty, validation, success, and error states locally when they are part of the demonstrated flow.
 - Controls must work convincingly and must not be decorative.
-- Clearly label or describe simulated backend behavior; do not present it as a real service.
+- Keep prototype-only explanations, demo labels, and notes about simulated behavior out of the product UI. Describe simulation limits in documentation or the final handoff. Use realistic user-facing copy for actions, feedback, and errors.
 
 ## Design and responsiveness
 

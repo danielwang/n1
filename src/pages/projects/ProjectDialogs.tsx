@@ -103,21 +103,3 @@ export function ProjectConversationDialog({ project, conversation, onMessage, on
     </form>
   </Dialog>;
 }
-
-export function ShareProjectDialog({ project, onClose }: { project: Project; onClose: () => void }) {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
-  const [preview, setPreview] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  const id = useId();
-  return <Dialog title="Share project" className="pj-dialog" onClose={onClose}><form className="pj-form" noValidate onSubmit={event => {
-    event.preventDefault();
-    if (!email.trim() || !input.current?.validity.valid) { setError('Enter a valid email address.'); input.current?.focus(); return; }
-    setError(''); setPreview('Demo invitation preview: ' + project.name + ' would be shared with ' + email.trim() + '. No invitation has been sent and no permissions have changed.');
-  }}>
-    <p>Preview sharing this project with a colleague. Sharing is simulated; no email is sent.</p>
-    <label htmlFor={id}>Email address</label><Input autoFocus ref={input} id={id} type="email" required value={email} aria-invalid={Boolean(error)} aria-describedby={error ? id + '-error' : undefined} onChange={event => { setEmail(event.target.value); setError(''); setPreview(''); }} />
-    <Feedback id={id + '-error'} message={error} tone="error" /><Feedback message={preview} tone="success" />
-    <div className="pj-dialog-actions"><Button variant="default" type="submit">Preview invitation</Button></div>
-  </form></Dialog>;
-}

@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icons/generic/Square Arrow Up" clip-path="url(#clip0_0_1667)">
+<path id="Vector" d="M10 13.3333L10 6.66667M7.5 9.16667L10 6.66667L12.5 9.16667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_2" d="M10 18.3333C6.07163 18.3333 4.10744 18.3333 2.88706 17.1129C1.66667 15.8926 1.66667 13.9284 1.66667 10C1.66667 6.07163 1.66667 4.10744 2.88706 2.88706C4.10744 1.66667 6.07163 1.66667 10 1.66667C13.9284 1.66667 15.8926 1.66667 17.1129 2.88706C18.3333 4.10744 18.3333 6.07163 18.3333 10C18.3333 13.9284 18.3333 15.8926 17.1129 17.1129C15.8926 18.3333 13.9284 18.3333 10 18.3333Z" stroke-width="1.5" stroke="black"/>
+</g>
+<defs>
+<clipPath id="clip0_0_1667">
+<rect width="20" height="20" fill="white"/>
+</clipPath>
+</defs>
+</svg>

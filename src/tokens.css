@@ -16,11 +16,16 @@
   --color-success: #0F913B;
   --color-warning: #E88310;
   --color-error: #D82934;
+  --spacing-3xs: 4px;
+  --spacing-2xs: 6px;
   --spacing-xs: 8px;
   --spacing-sm: 12px;
   --spacing-md: 16px;
   --spacing-lg: 24px;
   --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+  --touch-target: 44px;
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-pill: 9999px;

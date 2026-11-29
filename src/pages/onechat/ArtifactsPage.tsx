@@ -13,7 +13,8 @@ import { useAgentNavigation } from './AgentNavigationState';
 import type { ChatAgent } from './agent-data';
 import type { Conversation } from './data';
 import moreActionsIcon from '../../assets/onechat/more-actions.svg';
-import { artifactFilters, artifacts, formatArtifactDate, readArchivedArtifactIds, sharedArtifacts, writeArchivedArtifactIds, type Artifact, type ArtifactFilter } from './artifact-data';
+import { artifactFilters, artifacts, formatArtifactDate, readArchivedArtifactIds, readInteractiveArtifactTitle, interactiveArtifact, sharedArtifacts, writeArchivedArtifactIds, type Artifact, type ArtifactFilter } from './artifact-data';
+import { ShareArtifact } from './ShareArtifact';
 import './artifacts.css';
 
 const collections = ['mine', 'shared', 'archive'] as const;
@@ -70,28 +71,6 @@ function ArtifactCard({ artifact, onOpen, onShare, onArchive, onRestore }: {
   </article>;
 }
 
-function ShareArtifact({ artifact, onClose }: { artifact: Artifact; onClose: () => void }) {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
-  const [preview, setPreview] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  const id = useId();
-  return <Dialog title={`Share ${artifact.title}`} onClose={onClose} className="af-dialog">
-    <form className="af-share-form" noValidate onSubmit={event => {
-      event.preventDefault();
-      if (!email.trim() || !input.current?.validity.valid) { setError('Enter a valid email address.'); setPreview(''); input.current?.focus(); return; }
-      setError(''); setPreview(`Demo invitation preview: ${artifact.title} would be shared with ${email.trim()}. No invitation has been sent.`);
-    }}>
-      <p>Preview sharing this artifact with a colleague. Sharing is simulated; no email is sent and no access permissions change.</p>
-      <label htmlFor={id}>Email address</label>
-      <Input autoFocus ref={input} id={id} type="email" required value={email} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setEmail(event.target.value); setError(''); setPreview(''); }} />
-      <Feedback id={`${id}-error`} message={error} tone="error" />
-      <Feedback message={preview} tone="success" />
-      <div className="af-dialog-actions"><Button variant="default" type="submit">Preview invitation</Button></div>
-    </form>
-  </Dialog>;
-}
-
 export function ArtifactsPage() {
   const navigation = useAgentNavigation();
   const notifications = useNotifications();
@@ -101,6 +80,7 @@ export function ArtifactsPage() {
   const [filter, setFilter] = useState<ArtifactFilter>('All');
   const [sort, setSort] = useState<ArtifactSort>('newest');
   const [query, setQuery] = useState('');
+  const [interactiveTitle] = useState(readInteractiveArtifactTitle);
   const [archivedIds, setArchivedIds] = useState(readArchivedArtifactIds);
   const [archiveFeedback, setArchiveFeedback] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
   const [selected, setSelected] = useState<Artifact | null>(null);
@@ -114,7 +94,9 @@ export function ArtifactsPage() {
     return () => { document.title = previous; };
   }, []);
   const tabLabels = { mine: 'My Artifacts', shared: `Shared With Me (${sharedArtifacts.length})`, archive: `Archive (${archivedIds.length})` };
-  const collection = tab === 'shared' ? sharedArtifacts : artifacts.filter(item => archivedIds.includes(item.id) === (tab === 'archive'));
+  const collection = tab === 'shared' ? sharedArtifacts : artifacts
+    .filter(item => archivedIds.includes(item.id) === (tab === 'archive'))
+    .map(item => item.id === interactiveArtifact.id ? { ...item, title: interactiveTitle } : item);
   const searchTerm = query.trim().toLowerCase();
   const visible = collection.filter(item => {
     const matchesType = filter === 'All' || item.type === filter || item.categories.includes(filter);
@@ -190,7 +172,7 @@ export function ArtifactsPage() {
               <p className="af-count" role="status">{visible.length} {visible.length === 1 ? 'artifact' : 'artifacts'}</p>
               {visible.length > 0 ? <div className="af-grid">
                 {visible.map(artifact => <ArtifactCard key={artifact.id} artifact={artifact}
-                  onOpen={() => artifact.id === 'interactive-demo' ? window.location.hash = '/onechat/artifacts/interactive-demo' : setSelected(artifact)}
+                  onOpen={() => artifact.id === interactiveArtifact.id ? window.location.hash = '/onechat/artifacts/interactive-demo' : setSelected(artifact)}
                   onShare={tab === 'mine' ? () => setSharing(artifact) : undefined}
                   onArchive={tab === 'mine' ? () => changeArchived(artifact, true) : undefined}
                   onRestore={tab === 'archive' ? () => changeArchived(artifact, false) : undefined} />)}
@@ -214,7 +196,7 @@ export function ArtifactsPage() {
       <p className="af-preview-summary">{selected.description}</p>
       <p className="af-preview-note">Local prototype preview. The original file contents are not included; this preview shows only the title and summary supplied in the design.</p>
     </Dialog>}
-    {sharing && <ShareArtifact artifact={sharing} onClose={() => setSharing(null)} />}
+    {sharing && <ShareArtifact artifactId={sharing.id} title={sharing.title} onClose={() => setSharing(null)} />}
     {info && <Dialog title={info.title} onClose={() => setInfo(null)}><p>{info.message}</p></Dialog>}
   </div>;
 }

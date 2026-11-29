@@ -8,10 +8,11 @@ interface DialogProps {
   children: ReactNode | ((close: () => void) => ReactNode);
   className?: string;
   hideHeading?: boolean;
+  closeIcon?: ReactNode;
 }
 
 // Native dialog supplies focus containment, Escape, and return-to-trigger focus.
-export function Dialog({ title, onClose, children, className = '', hideHeading = false }: DialogProps) {
+export function Dialog({ title, onClose, children, className = '', hideHeading = false, closeIcon = <X size={20} /> }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [closing, setClosing] = useState(false);
@@ -51,7 +52,7 @@ export function Dialog({ title, onClose, children, className = '', hideHeading =
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) requestClose();
     }}>
     {hideHeading ? <h2 id={titleId} className="oc-sr-only">{title}</h2> : <div className="oc-dialog-heading"><h2 id={titleId}>{title}</h2>
-      <Button size="icon" aria-label={`Close ${title}`} onClick={requestClose}><X size={20} /></Button>
+      <Button size="icon" aria-label={`Close ${title}`} onClick={requestClose}>{closeIcon}</Button>
     </div>}
     {typeof children === 'function' ? children(requestClose) : children}
   </dialog>;

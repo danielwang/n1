@@ -36,14 +36,17 @@ interface ChatComposerProps {
   emptyAction?: 'voice' | 'send';
   sendIcon?: ReactNode;
   className?: string;
+  attachmentControls?: ReactNode;
+  stacked?: boolean;
 }
 
-export function ChatComposer({ value, onChange, onSubmit, onAttach, onDictate, onVoice, inputRef, placeholder, error, errorId, busy = false, emptyAction = 'voice', sendIcon, className = '' }: ChatComposerProps) {
+export function ChatComposer({ value, onChange, onSubmit, onAttach, onDictate, onVoice, inputRef, placeholder, error, errorId, busy = false, emptyAction = 'voice', sendIcon, className = '', attachmentControls, stacked = false }: ChatComposerProps) {
   const showSend = value.length > 0 || emptyAction === 'send';
   const hasRotatingHints = emptyAction === 'voice' && placeholder === rotatingPrompts[0];
   const rotatePlaceholder = !value && hasRotatingHints;
-  return <form className={`oc-composer ${error ? 'oc-composer-error' : ''} ${rotatePlaceholder ? 'oc-composer--rotating' : ''} ${className}`} onSubmit={onSubmit} aria-label="Chat prompt" aria-busy={busy}>
-    <Button size="icon" className="oc-attach" aria-label="Attach a file" title="Attach a file" onClick={onAttach}><img className="oc-asset" src={assets.plus} alt="" /></Button>
+  const attachButton = <Button size="icon" className="oc-attach" aria-label="Attach a file" title="Attach a file" onClick={onAttach}><img className="oc-asset" src={assets.plus} alt="" /></Button>;
+  return <form className={`oc-composer ${error ? 'oc-composer-error' : ''} ${rotatePlaceholder ? 'oc-composer--rotating' : ''} ${stacked ? 'oc-composer--stacked' : ''} ${className}`} onSubmit={onSubmit} aria-label="Chat prompt" aria-busy={busy}>
+    {!stacked && attachButton}
     <Textarea unstyled ref={inputRef} aria-label="Message" aria-description={hasRotatingHints ? 'Need specialist help? Type @ to add an agent. Do not use PHI data in this prompt field.' : undefined} placeholder={placeholder} rows={1} maxLength={4000} value={value} aria-invalid={Boolean(error)} aria-describedby={error ? errorId : undefined}
       onChange={event => onChange(event.target.value)}
       onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
@@ -54,6 +57,7 @@ export function ChatComposer({ value, onChange, onSubmit, onAttach, onDictate, o
         </span>)}
       </span>
     </span>}
+    {stacked && <div className="oc-composer-prefix">{attachButton}{attachmentControls}</div>}
     <div className="oc-composer-actions">
       <Button size="icon" aria-label="Dictate a message" title="Dictate a message" onClick={onDictate}><span className="oc-mic"><img className="oc-asset" src={assets.microphone} alt="" /></span></Button>
       {showSend ? <Button variant="default" size="icon" className="oc-send" type="submit" disabled={busy} aria-label={busy ? 'Sending message' : 'Send message'}>{busy ? <LoaderCircle className="oc-loading" size={20} /> : sendIcon ?? <ArrowUp size={20} />}</Button> :

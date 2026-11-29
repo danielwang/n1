@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { projectRepository } from './project-repository';
-import type { Project, ProjectConversation, ProjectFile, ProjectMessage } from './project-data';
+import type { Project, ProjectConversation, ProjectFile, ProjectMember, ProjectMessage } from './project-data';
 
 export function useProjects() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -53,6 +53,7 @@ export function useProjects() {
     },
     rename: (id: string, name: string, description: string) => update(id, project => ({ ...project, name, description })),
     saveInstructions: (id: string, instructions: string) => update(id, project => ({ ...project, instructions })),
+    saveMembers: (id: string, members: ProjectMember[]) => update(id, project => ({ ...project, members })),
     setArchived: (id: string, archived: boolean) => update(id, project => ({ ...project, archived })),
     remove: (id: string) => commit(current.current.filter(project => project.id !== id)),
     addFiles: (id: string, files: ProjectFile[]) => update(id, project => ({ ...project, files: [...project.files, ...files] })),

@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from 'react';
-import { Menu } from '../../components/ui/solar-icons';
+import { Menu, Pencil, Share } from '../../components/ui/solar-icons';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Feedback } from '../../components/ui/feedback';
+import { Input } from '../../components/ui/input';
 import { useNotifications } from '../../components/notifications/NotificationProvider';
 import { Asset, SidebarContent } from './ChatShell';
 import { useAgentNavigation } from './AgentNavigationState';
 import { ChatComposer } from './ChatComposer';
+import { ShareArtifact } from './ShareArtifact';
+import { artifactTitleMaxLength, interactiveArtifact, readInteractiveArtifactTitle, writeInteractiveArtifactTitle } from './artifact-data';
 import type { ChatAgent } from './agent-data';
 import type { Conversation } from './data';
 import codeFile from '../../assets/onechat/artifact-open/code-file.svg';
@@ -29,34 +33,7 @@ import sendArrow from '../../assets/onechat/artifact-open/send-arrow.svg';
 import maintenancePreview from '../../assets/onechat/artifact-open/maintenance-preview.png';
 import './artifact-open.css';
 
-const artifactHtml = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>We'll Be Back Soon</title>
-  <style>
-    body { font-family: system-ui, sans-serif; color: #2d2d32; text-align: center; margin: 0; }
-    main { max-width: 580px; margin: 80px auto; padding: 24px; }
-    h1 { font-size: 42px; margin: 24px 0 10px; }
-    .badge { display: inline-block; padding: 8px 18px; border: 1px solid #cad5e1; border-radius: 999px; }
-    .progress { width: 240px; height: 4px; margin: 32px auto 16px; background: linear-gradient(90deg,#37c5f0,#9c80ed); }
-    p { line-height: 1.6; }
-    footer { margin-top: 38px; font-size: 13px; }
-  </style>
-</head>
-<body>
-  <main>
-    <div aria-hidden="true" style="font-size:64px">🔧</div>
-    <h1>We'll Be Back Soon</h1>
-    <span class="badge">🌐 Website Under Maintenance</span>
-    <p>We're currently performing some important updates to improve your experience.<br>Our team is working hard to bring everything back online as quickly as possible.</p>
-    <div class="progress" aria-hidden="true"></div>
-    <p>Estimated completion: <strong>~15 minutes</strong></p>
-    <footer>Thank you for your patience ❤️<br>If you need urgent help, contact us at <strong>support@yourwebsite.com</strong></footer>
-  </main>
-</body>
-</html>`;
+import { artifactHtml } from './interactive-artifact-content';
 
 export function ArtifactOpenPage() {
   const notifications = useNotifications();
@@ -67,6 +44,10 @@ export function ArtifactOpenPage() {
   const [fullScreen, setFullScreen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [artifactTitle, setArtifactTitle] = useState(readInteractiveArtifactTitle);
+  const [artifactDialog, setArtifactDialog] = useState<'rename' | 'share' | null>(null);
+  const [titleDraft, setTitleDraft] = useState('');
+  const [titleError, setTitleError] = useState('');
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState<string[]>([]);
   const [error, setError] = useState('');
@@ -74,6 +55,9 @@ export function ArtifactOpenPage() {
   const [workspaceWidth, setWorkspaceWidth] = useState(0);
   const [info, setInfo] = useState<{ title: string; message: string } | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const actionOnClose = useRef<'rename' | 'share' | null>(null);
   const panel = useRef<HTMLElement>(null);
   const workspace = useRef<HTMLElement>(null);
   const resizeStart = useRef<{ x: number; width: number } | null>(null);
@@ -82,9 +66,14 @@ export function ArtifactOpenPage() {
 
   useEffect(() => {
     const previous = document.title;
-    document.title = 'Interactive Artifact Demo · Aqua University';
     return () => { document.title = previous; };
   }, []);
+  useEffect(() => { document.title = `${artifactTitle} · Aqua University`; }, [artifactTitle]);
+  useEffect(() => {
+    if (artifactDialog !== 'rename') return;
+    titleInput.current?.focus();
+    titleInput.current?.select();
+  }, [artifactDialog]);
   useEffect(() => {
     if (!workspace.current) return;
     const observer = new ResizeObserver(entries => setWorkspaceWidth(entries[0].contentRect.width));
@@ -93,11 +82,14 @@ export function ArtifactOpenPage() {
   }, []);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setVersionOpen(false); setMoreOpen(false); if (fullScreen) setFullScreen(false); }
+      if (event.key === 'Escape' && !event.defaultPrevented && !moreOpen && !artifactDialog && !info) {
+        setVersionOpen(false);
+        if (fullScreen && !versionOpen) setFullScreen(false);
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [fullScreen]);
+  }, [artifactDialog, fullScreen, info, moreOpen, versionOpen]);
 
   const close = () => { window.location.hash = '/onechat/artifacts'; };
   const download = () => {
@@ -111,6 +103,22 @@ export function ArtifactOpenPage() {
     event.preventDefault();
     if (!message.trim()) { setError('Enter a message before sending.'); input.current?.focus(); return; }
     setSent(items => [...items, message.trim()]); setMessage(''); setError('');
+  };
+  const rename = (event: FormEvent) => {
+    event.preventDefault();
+    const title = titleDraft.trim();
+    if (!title) {
+      setTitleError('Enter an artifact name.');
+      titleInput.current?.focus();
+      return;
+    }
+    try {
+      writeInteractiveArtifactTitle(title);
+      setArtifactTitle(title);
+      setArtifactDialog(null);
+    } catch {
+      setTitleError('Couldn’t save the name in this browser. Try again.');
+    }
   };
   const stopResize = (event: PointerEvent<HTMLDivElement>) => {
     if (!resizeStart.current) return;
@@ -145,22 +153,63 @@ export function ArtifactOpenPage() {
         </header>
         <div className="ao-messages">
           <div className="ao-message ao-user-message"><span className="ao-user-avatar" aria-hidden="true">DW</span><p>create a single html page for website is under maintenance</p></div>
-          <div className="ao-assistant-message"><span className="ao-agent-avatar" aria-hidden="true"><Asset src={agentAvatar} /></span><div><strong>ONEChat</strong><p>Here’s a single-page maintenance notice. You can inspect the HTML or preview the page in the artifact panel.</p><Button className="ao-artifact-card" onClick={() => { setView('preview'); panel.current?.focus(); }}><img src={codeFile} alt="" /><span><strong>Interactive Artifact Demo</strong><small>Code <span>Mar 29, 11:33AM</span></small></span><img src={chevronRight} alt="" /></Button><p>Let me know if you need any changes! 🚀</p></div></div>
+          <div className="ao-assistant-message"><span className="ao-agent-avatar" aria-hidden="true"><Asset src={agentAvatar} /></span><div><strong>ONEChat</strong><p>Here’s a single-page maintenance notice. You can inspect the HTML or preview the page in the artifact panel.</p><Button className="ao-artifact-card" onClick={() => { setView('preview'); panel.current?.focus(); }}><img src={codeFile} alt="" /><span><strong>{artifactTitle}</strong><small>Code <span>Mar 29, 11:33AM</span></small></span><img src={chevronRight} alt="" /></Button><p>Let me know if you need any changes! 🚀</p></div></div>
           {sent.map((item, index) => <div className="ao-message ao-user-message" key={index}><span className="ao-user-avatar" aria-hidden="true">DW</span><p>{item}</p></div>)}
           {sent.length > 0 && <p className="ao-demo-note" role="status">Demo only: your message is stored on this page. No AI service was contacted.</p>}
         </div>
         <div className="ao-compose-wrap"><ChatComposer className="ao-composer" value={message} onChange={value => { setMessage(value); setError(''); }} onSubmit={submit} inputRef={input} placeholder="Type a message" error={error} errorId="ao-prompt-error" emptyAction="send" sendIcon={<img src={sendArrow} alt="" />} onAttach={() => setInfo({ title: 'Attachments', message: 'File upload is not connected in this artifact demo.' })} onDictate={() => setInfo({ title: 'Dictation', message: 'Dictation is simulated in this local prototype. No microphone is accessed.' })} /><Feedback id="ao-prompt-error" message={error} tone="error" /><p className="ao-disclaimer">GPT 5.1 can make mistakes. Consider checking important information.</p></div>
       </section>
       <div className="ao-divider" role="separator" tabIndex={0} aria-orientation="vertical" aria-label="Resize chat and artifact panels" aria-valuemin={320} aria-valuemax={maxChatWidth} aria-valuenow={Math.round(displayedChatWidth)} onPointerDown={event => { event.preventDefault(); resizeStart.current = { x: event.clientX, width: displayedChatWidth }; event.currentTarget.classList.add('ao-divider--dragging'); event.currentTarget.setPointerCapture(event.pointerId); document.body.style.cursor = 'col-resize'; }} onPointerMove={event => { if (!resizeStart.current) return; setChatWidth(Math.max(320, Math.min(maxChatWidth, resizeStart.current.width + event.clientX - resizeStart.current.x))); }} onPointerUp={stopResize} onPointerCancel={stopResize} onKeyDown={resizeWithKeyboard}><span aria-hidden="true" /></div>
-      <section className="ao-panel" aria-label="Interactive Artifact Demo" ref={panel} tabIndex={-1}>
-        <header className="ao-panel-header"><div className="ao-title"><h1>Interactive Artifact Demo</h1><div className="ao-popup-anchor"><Button className="ao-version" aria-expanded={versionOpen} aria-label="Version 3" onClick={() => { setVersionOpen(value => !value); setMoreOpen(false); }}>V3 <img src={chevronDown} alt="" /></Button>{versionOpen && <div className="ao-popover" role="menu"><Button role="menuitem" onClick={() => setVersionOpen(false)}>Version 3 · Current</Button></div>}</div></div>
+      <section className="ao-panel" aria-labelledby="ao-artifact-title" ref={panel} tabIndex={-1}>
+        <header className="ao-panel-header"><div className="ao-title"><h1 id="ao-artifact-title" title={artifactTitle}>{artifactTitle}</h1><div className="ao-popup-anchor"><Button className="ao-version" aria-expanded={versionOpen} aria-label="Version 3" onClick={() => { setVersionOpen(value => !value); setMoreOpen(false); }}>V3 <img src={chevronDown} alt="" /></Button>{versionOpen && <div className="ao-popover" role="menu"><Button role="menuitem" onClick={() => setVersionOpen(false)}>Version 3 · Current</Button></div>}</div></div>
           <div className="ao-view-toggle" role="group" aria-label="Artifact view"><Button size="icon" aria-label="Code view" aria-pressed={view === 'code'} onClick={() => { setView('code'); setVersionOpen(false); setMoreOpen(false); }}><img src={codeView} alt="" /></Button><Button size="icon" aria-label="Preview" aria-pressed={view === 'preview'} onClick={() => { setView('preview'); setVersionOpen(false); setMoreOpen(false); }}><img src={previewView} alt="" /></Button></div>
-          <div className="ao-panel-actions ui-icon-actions-inverse"><Button size="icon" aria-label="Download HTML" onClick={download}><img src={downloadIcon} alt="" /></Button><div className="ao-popup-anchor"><Button size="icon" aria-label="More artifact options" aria-expanded={moreOpen} onClick={() => { setMoreOpen(value => !value); setVersionOpen(false); }}><img src={moreIcon} alt="" /></Button>{moreOpen && <div className="ao-popover ao-more" role="menu"><Button role="menuitem" onClick={() => { setView('code'); setMoreOpen(false); }}>View code</Button><Button role="menuitem" onClick={download}>Download HTML</Button></div>}</div><Button size="icon" aria-label={fullScreen ? 'Exit full screen preview' : 'Full screen preview'} aria-pressed={fullScreen} onClick={() => { setFullScreen(value => !value); setVersionOpen(false); setMoreOpen(false); }}><img src={fullscreenIcon} alt="" /></Button><Button size="icon" aria-label="Close artifact" onClick={close}><img src={closeIcon} alt="" /></Button></div>
+          <div className="ao-panel-actions ui-icon-actions-inverse"><Button size="icon" aria-label="Download HTML" onClick={download}><img src={downloadIcon} alt="" /></Button>
+            <DropdownMenu modal={false} open={moreOpen} onOpenChange={open => {
+              setMoreOpen(open);
+              if (open) setVersionOpen(false);
+            }}>
+              <DropdownMenuTrigger asChild>
+                <Button ref={moreButton} size="icon" aria-label="More artifact options"><img src={moreIcon} alt="" /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="oc-card-actions-menu ao-more" aria-label="Artifact options" align="end" sideOffset={4}
+                onCloseAutoFocus={event => {
+                  const action = actionOnClose.current;
+                  if (!action) return;
+                  event.preventDefault();
+                  actionOnClose.current = null;
+                  moreButton.current?.focus();
+                  if (action === 'rename') {
+                    setTitleDraft(artifactTitle);
+                    setTitleError('');
+                  }
+                  setArtifactDialog(action);
+                }}>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem className="ui-button" onSelect={() => { actionOnClose.current = 'rename'; }}><Pencil size={18} />Rename</DropdownMenuItem>
+                  <DropdownMenuItem className="ui-button" onSelect={() => { actionOnClose.current = 'share'; }}><Share size={18} />Share</DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button size="icon" aria-label={fullScreen ? 'Exit full screen preview' : 'Full screen preview'} aria-pressed={fullScreen} onClick={() => { setFullScreen(value => !value); setVersionOpen(false); setMoreOpen(false); }}><img src={fullscreenIcon} alt="" /></Button><Button size="icon" aria-label="Close artifact" onClick={close}><img src={closeIcon} alt="" /></Button></div>
         </header>
         <div className="ao-panel-body">{view === 'preview' ? <div className="ao-preview"><img src={maintenancePreview} alt="Maintenance page preview: We'll Be Back Soon, estimated completion about 15 minutes" width={1204} height={832} /></div> : <div className="ao-code"><p>interactive-artifact-demo.html · Local demo source</p><pre><code>{artifactHtml}</code></pre></div>}</div>
       </section>
     </main>
     {mobileOpen && <Dialog title="Navigation" hideHeading className="oc-navigation-dialog" onClose={() => setMobileOpen(false)}>{dismiss => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={dismiss} /></div>}</Dialog>}
+    {artifactDialog === 'rename' && <Dialog title="Rename artifact" className="af-dialog" onClose={() => setArtifactDialog(null)}>
+      {cancel => <form className="af-share-form" noValidate onSubmit={rename}>
+        <label htmlFor="ao-rename-title">Artifact name</label>
+        <Input id="ao-rename-title" ref={titleInput} value={titleDraft} maxLength={artifactTitleMaxLength} required
+          aria-invalid={Boolean(titleError)} aria-describedby={titleError ? 'ao-rename-error' : undefined}
+          onChange={event => { setTitleDraft(event.target.value); setTitleError(''); }} />
+        {titleError && <Feedback id="ao-rename-error" message={titleError} tone="error" />}
+        <div className="af-dialog-actions ao-rename-actions">
+          <Button onClick={cancel}>Cancel</Button>
+          <Button variant="default" type="submit">Save name</Button>
+        </div>
+      </form>}
+    </Dialog>}
+    {artifactDialog === 'share' && <ShareArtifact artifactId={interactiveArtifact.id} title={artifactTitle} onClose={() => setArtifactDialog(null)} />}
     {info && <Dialog title={info.title} onClose={() => setInfo(null)}><p>{info.message}</p></Dialog>}
   </div>;
 }
