@@ -29,7 +29,6 @@ import newChatIcon from '../../assets/onechat/artifact-open/new-chat-compact.svg
 import shareConversation from '../../assets/onechat/artifact-open/share-compact.svg';
 import conversationOptions from '../../assets/onechat/artifact-open/options-compact.svg';
 import compactBudget from '../../assets/onechat/artifact-open/budget-compact.svg';
-import sendArrow from '../../assets/onechat/artifact-open/send-arrow.svg';
 import maintenancePreview from '../../assets/onechat/artifact-open/maintenance-preview.png';
 import './artifact-open.css';
 
@@ -49,6 +48,7 @@ export function ArtifactOpenPage() {
   const [titleDraft, setTitleDraft] = useState('');
   const [titleError, setTitleError] = useState('');
   const [message, setMessage] = useState('');
+  const [attachments, setAttachments] = useState<File[]>([]);
   const [sent, setSent] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [chatWidth, setChatWidth] = useState(434);
@@ -101,8 +101,9 @@ export function ArtifactOpenPage() {
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!message.trim()) { setError('Enter a message before sending.'); input.current?.focus(); return; }
-    setSent(items => [...items, message.trim()]); setMessage(''); setError('');
+    if (!message.trim() && !attachments.length) { setError('Enter a message before sending.'); input.current?.focus(); return; }
+    setSent(items => [...items, [message.trim(), ...attachments.map(file => 'Attachment: ' + file.name)].filter(Boolean).join('\n')]);
+    setMessage(''); setAttachments([]); setError('');
   };
   const rename = (event: FormEvent) => {
     event.preventDefault();
@@ -157,7 +158,12 @@ export function ArtifactOpenPage() {
           {sent.map((item, index) => <div className="ao-message ao-user-message" key={index}><span className="ao-user-avatar" aria-hidden="true">DW</span><p>{item}</p></div>)}
           {sent.length > 0 && <p className="ao-demo-note" role="status">Demo only: your message is stored on this page. No AI service was contacted.</p>}
         </div>
-        <div className="ao-compose-wrap"><ChatComposer className="ao-composer" value={message} onChange={value => { setMessage(value); setError(''); }} onSubmit={submit} inputRef={input} placeholder="Type a message" error={error} errorId="ao-prompt-error" emptyAction="send" sendIcon={<img src={sendArrow} alt="" />} onAttach={() => setInfo({ title: 'Attachments', message: 'File upload is not connected in this artifact demo.' })} onDictate={() => setInfo({ title: 'Dictation', message: 'Dictation is simulated in this local prototype. No microphone is accessed.' })} /><Feedback id="ao-prompt-error" message={error} tone="error" /><p className="ao-disclaimer">GPT 5.1 can make mistakes. Consider checking important information.</p></div>
+        <div className="ao-compose-wrap">
+          <ChatComposer className="ao-composer" value={message} onChange={value => { setMessage(value.slice(0, 4000)); setError(''); }} onSubmit={submit}
+            inputRef={input} placeholder="Type a message" error={error} errorId="ao-prompt-error" emptyAction="send"
+            attachments={attachments} onAttachmentsChange={files => { setAttachments(files); setError(''); }} onAttachmentError={setError} />
+          <Feedback id="ao-prompt-error" message={error} tone="error" /><p className="ao-disclaimer">GPT 5.1 can make mistakes. Consider checking important information.</p>
+        </div>
       </section>
       <div className="ao-divider" role="separator" tabIndex={0} aria-orientation="vertical" aria-label="Resize chat and artifact panels" aria-valuemin={320} aria-valuemax={maxChatWidth} aria-valuenow={Math.round(displayedChatWidth)} onPointerDown={event => { event.preventDefault(); resizeStart.current = { x: event.clientX, width: displayedChatWidth }; event.currentTarget.classList.add('ao-divider--dragging'); event.currentTarget.setPointerCapture(event.pointerId); document.body.style.cursor = 'col-resize'; }} onPointerMove={event => { if (!resizeStart.current) return; setChatWidth(Math.max(320, Math.min(maxChatWidth, resizeStart.current.width + event.clientX - resizeStart.current.x))); }} onPointerUp={stopResize} onPointerCancel={stopResize} onKeyDown={resizeWithKeyboard}><span aria-hidden="true" /></div>
       <section className="ao-panel" aria-labelledby="ao-artifact-title" ref={panel} tabIndex={-1}>

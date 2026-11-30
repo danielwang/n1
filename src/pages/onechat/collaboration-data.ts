@@ -47,6 +47,8 @@ function readSavedChatWorkspace(chatId: string): { participants: ChatParticipant
       (item.name === undefined || typeof item.name === 'string') && (item.role === 'view-only' || item.role === 'collaborator'))) return null;
     if (!value.turns.every((turn: SavedTurn) => turn && typeof turn.id === 'string' && typeof turn.prompt === 'string' &&
       typeof turn.timestamp === 'string' &&
+      (turn.attachments === undefined || (Array.isArray(turn.attachments) && turn.attachments.every(file => typeof file === 'string'))) &&
+      (turn.agents === undefined || (Array.isArray(turn.agents) && turn.agents.every(name => typeof name === 'string'))) &&
       (turn.responses === undefined || (Array.isArray(turn.responses) && turn.responses.every(text => typeof text === 'string'))) &&
       (turn.precedingReply === undefined || typeof turn.precedingReply === 'string') &&
       (turn.collaborator === undefined || isCollaboratorMessage(turn.collaborator)) &&

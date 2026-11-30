@@ -4,6 +4,9 @@ export type ChatTurn = {
   id: string;
   prompt: string;
   attachment?: string;
+  attachments?: string[];
+  agents?: string[];
+  skills?: string[];
   responses?: string[];
   timestamp: string;
   sentAt?: number;

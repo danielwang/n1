@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="8" viewBox="0 0 24 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Arrow Right">
+<rect id="Shaft" y="3" width="16" height="2" rx="1" fill="#A1A600"/>
+<path id="Head" d="M19.5 3.13398C20.1667 3.51888 20.1667 4.48113 19.5 4.86603L16.5 6.59808C15.8333 6.98298 15 6.50185 15 5.73205V2.26795C15 1.49815 15.8333 1.01702 16.5 1.40192L19.5 3.13398Z" fill="#A1A600"/>
+</g>
+</svg>

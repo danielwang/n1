@@ -254,60 +254,6 @@
   display: none;
 }
 
-.oc-thread-dock .oc-composer--stacked {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 var(--spacing-xs);
-  min-height: 83px;
-  padding: var(--spacing-2xs) var(--spacing-xs) var(--spacing-2xs) var(--spacing-md);
-  border-color: var(--oc-muted);
-  box-shadow: var(--shadow-4, 0 4px 8px rgb(145 158 171 / 16%));
-}
-
-.oc-thread-dock .oc-composer--stacked.oc-composer-error {
-  border-color: var(--oc-error);
-}
-
-.oc-composer--stacked:focus-within {
-  outline: 2px solid var(--oc-focus);
-  outline-offset: 2px;
-}
-
-.oc-thread-dock .oc-composer--stacked > textarea {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: auto;
-  min-height: 24px;
-  max-height: min(140px, 24dvh);
-  padding: 0;
-}
-
-.oc-composer-prefix {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  margin-inline-start: calc(-1 * var(--spacing-xs));
-  gap: var(--spacing-xs);
-}
-
-.oc-composer-prefix .oc-skill-chip {
-  min-width: 0;
-  min-height: 32px;
-  height: auto;
-  padding: var(--spacing-3xs) var(--spacing-2xs);
-  gap: var(--spacing-3xs);
-  border-radius: 8px;
-  background: var(--color-surface-muted, #ecf0f3);
-  font-size: 14px;
-  font-weight: 400;
-  text-align: left;
-}
-
-.oc-skill-chip > svg {
-  flex: 0 0 auto;
-}
-
 .oc-thread-dock .oc-send {
   margin: 0;
 }
@@ -350,8 +296,6 @@
   .oc-transcript { padding-block: var(--spacing-md); }
   .oc-thread-dock { padding-bottom: calc(var(--touch-target) + env(safe-area-inset-bottom, 0px)); }
   .oc-thread-page .oc-help { bottom: env(safe-area-inset-bottom, 0px); }
-  .oc-thread-dock .oc-composer--stacked { padding-left: var(--spacing-sm); }
-  .oc-thread-dock .oc-composer--stacked > textarea { min-height: 44px; padding-top: var(--spacing-2xs); }
   .oc-thread-dock .oc-composer-actions .oc-send { min-width: 44px; min-height: 44px; }
 }
 
@@ -362,8 +306,7 @@
 
 @media (pointer: coarse) {
   .oc-response-actions .ui-button--size-icon,
-  .oc-skill-references .oc-skill-reference,
-  .oc-composer-prefix .oc-skill-chip {
+  .oc-skill-references .oc-skill-reference {
     min-width: 44px;
     min-height: 44px;
   }
@@ -519,15 +462,6 @@
 }
 
 .oc-collaborative-thread .oc-toolbar-actions { margin-inline-start: 0; }
-.oc-collaborative-composer.oc-composer {
-  padding: var(--spacing-xs) var(--spacing-md);
-  border-color: var(--oc-border);
-}
-.oc-collaborative-composer > textarea { padding: var(--spacing-3xs) var(--spacing-2xs); }
-.oc-collaborative-composer .oc-composer-actions { gap: var(--spacing-2xs); }
-.oc-collaborative-composer.oc-composer-error { border-color: var(--oc-error); }
-.oc-collaborative-composer > textarea::placeholder { color: #637381; }
-.oc-collaborative-composer .oc-send { margin: 0; }
 .oc-collaborative-help.oc-help::after { content: none; }
 .oc-collaborative-help .oc-help-dot { position: absolute; inset-block-start: var(--spacing-xs); inset-inline-end: var(--spacing-xs); }
 .oc-collaborative-thread .oc-turn--agent .oc-response-footer { margin-top: var(--spacing-xl); }
@@ -588,17 +522,9 @@
   .oc-collaborative-thread .oc-thread-dock { padding-bottom: var(--spacing-3xl); }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .oc-collaborative-composer .oc-attach { width: 32px; min-width: 32px; }
-  .oc-collaborative-composer .oc-composer-actions > button { width: 36px; min-width: 36px; }
-  .oc-collaborative-composer .ui-button--size-icon { height: 36px; min-height: 36px; }
-}
-
 @media (max-width: 480px) {
   .oc-collaborators-dialog .pj-share-body,
   .oc-collaborators-dialog .pj-share-footer { padding-inline: var(--spacing-md); }
-  .oc-collaborative-composer.oc-composer { padding-inline: var(--spacing-xs); }
-  .oc-collaborative-composer .oc-composer-actions { gap: 0; }
   .oc-collaborators-dialog .oc-collaborators-role { padding-inline: var(--spacing-xs) var(--spacing-3xs); }
   .oc-collaborators-link > div { grid-template-columns: minmax(0, 1fr) var(--touch-target) auto; gap: var(--spacing-3xs); }
   .oc-collaborators-copy.ui-button { min-width: 72px; padding-inline: var(--spacing-xs); }

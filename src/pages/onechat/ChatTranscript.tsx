@@ -92,6 +92,7 @@ export function ChatTranscript({ turn, version, onVersionChange, onInfo }: Trans
     <div className="oc-user-message">
       <div className="oc-user-bubble"><span className="oc-sr-only">You</span>{turn.prompt}
         {turn.attachment && <small>Attachment: {turn.attachment}</small>}
+        {turn.attachments?.map((file, index) => <small key={index}>Attachment: {file}</small>)}
       </div>
     </div>
     {turn.collaboratorMessages?.map((message, index) => <div className="oc-collaborator-message" key={`${message.name}-${index}`}>
@@ -102,7 +103,7 @@ export function ChatTranscript({ turn, version, onVersionChange, onInfo }: Trans
     </div>)}
     {responses && <div className="oc-assistant-message">
       <span className="oc-assistant-avatar"><Asset src={opening ? openingAvatar : assistant} /></span>
-      <h2>{opening ? <>ONEchat <span className="oc-response-model">(GPT 5.2 auto)</span></> : designedToolbar ? 'Research Assistant' : 'AI Assistant'}</h2>
+      <h2>{opening ? <>ONEchat <span className="oc-response-model">(GPT 5.2 auto)</span></> : designedToolbar ? 'Research Assistant' : turn.agents?.join(', ') || 'AI Assistant'}</h2>
       <div className="oc-assistant-body">
         <div className="oc-response" aria-live="polite">
           {canRespond ? response.split('\n\n').map(paragraph => <p key={paragraph}>{opening

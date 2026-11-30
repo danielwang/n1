@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, Menu, Bell, FileDownload, Library, Send, X } from '../../components/ui/solar-icons';
+import { Check, Menu, Bell, FileDownload, X } from '../../components/ui/solar-icons';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
@@ -9,9 +9,9 @@ import { assets } from './assets';
 import type { Conversation } from './data';
 import { FeaturedAgents } from './FeaturedAgents';
 import type { FeaturedAgent } from './featured-agent-data';
-import { ChatComposer } from './ChatComposer';
+import { ChatComposer, findComposerAgentNames } from './ChatComposer';
 import { useAgentNavigation } from './AgentNavigationState';
-import type { ChatAgent } from './agent-data';
+import { campusAgent, type ChatAgent } from './agent-data';
 import { Asset, BudgetIndicator, SidebarContent, type Info } from './ChatShell';
 import { ChatTranscript, downloadChatText } from './ChatTranscript';
 import { ShareChatDialog } from './ShareChatDialog';
@@ -24,11 +24,17 @@ import helpDot from '../../assets/onechat/collaboration/help-dot.svg';
 import artifactsIcon from '../../assets/onechat/collaboration/artifacts.svg';
 import artifactChevron from '../../assets/onechat/artifact-open/chevron-right.svg';
 import workspaceDots from '../../assets/onechat/collaboration/workspace-dots.svg';
-import { agentAssets } from './agent-data';
 import './chat-thread.css';
 
 const workspaceArtifactIds = ['interactive-demo', 'ai-trends', 'energy'];
 const collaborationSpotlightKey = 'onechat.collaboration-spotlight.v1';
+const skillGuidance: Record<string, string> = {
+  'Deep Research': 'Define the research question and the evidence that would answer it. Compare independent sources, note where they disagree, and record which claims still need verification.',
+  'Product requirements review': 'Check that each requirement identifies who needs it, what they should accomplish, and how you will tell whether it works.',
+  'Research Helper': 'Start with one question you can answer. Record the source and evidence for each finding so you can compare them later.',
+  'Advanced Math': 'State the quantities and assumptions first. Work through the calculation step by step and check whether the result is reasonable.',
+  'WCAG 2.2 checker': 'Check keyboard access, visible focus, text contrast, and accessible names. Record each issue with the steps needed to reproduce it.',
+};
 const workspaceArtifacts = artifacts.filter(artifact => workspaceArtifactIds.includes(artifact.id));
 const workspaceArtifactDate = new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
@@ -60,7 +66,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
   const [participants, setParticipants] = useState(openedShare?.participants ?? []);
   const pending = agentNavigation.pendingConversation;
   const [prompt, setPrompt] = useState(pending?.prompt ?? '');
-  const [attachment, setAttachment] = useState<File | null>(null);
+  const [attachments, setAttachments] = useState<File[]>([]);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -68,16 +74,16 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
   const [selectedId, setSelectedId] = useState(openedShare?.turns[0].id ?? pending?.id ?? linkedChatId ?? (showSample ? collaborationTurns[0].id : undefined));
   const [turns, setTurns] = useState<ChatTurn[]>(() => openedShare?.turns ?? (showSample ? collaborationTurns : []));
   const [versions, setVersions] = useState<Record<string, number>>({});
-  const [skillSelected, setSkillSelected] = useState(false);
+  const [addons, setAddons] = useState<string[]>([]);
+  const [composerSession, setComposerSession] = useState(0);
   const [linkUnavailable, setLinkUnavailable] = useState(Boolean(linkedChatId && !openedShare));
   const threaded = turns.length > 0;
   const chatId = turns[0]?.id;
   const workspace = chatId === workspaceChatId;
   const canShare = threaded && !privateMode;
   const showSpotlight = canShare && !spotlightSeen && !inviteOpen && !submitting && !mobileOpen;
-  const compactComposer = canShare && !skillSelected;
+  const composerAgents = [...agentNavigation.agents, campusAgent];
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const followResponse = useRef(false);
@@ -118,8 +124,9 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     if (linkedChatId || showWorkspace) { window.location.hash = '/onechat'; return; }
     window.clearTimeout(timerRef.current);
     followResponse.current = false;
-    setTurns([]); setVersions({}); setSkillSelected(false); setParticipants([]);
-    setSubmitting(false); setPrompt(''); setAttachment(null); setSelectedId(undefined); setError(''); setStatus(''); setMobileOpen(false);
+    setComposerSession(session => session + 1);
+    setTurns([]); setVersions({}); setAddons([]); setParticipants([]);
+    setSubmitting(false); setPrompt(''); setAttachments([]); setSelectedId(undefined); setError(''); setStatus(''); setMobileOpen(false);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
   const select = (conversation: Conversation) => {
@@ -133,6 +140,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     }
     window.clearTimeout(timerRef.current); setSubmitting(false);
     followResponse.current = false;
+    setComposerSession(session => session + 1);
     setPrivateMode(false);
     const sample = conversation.id === sampleTurn.id;
     const shared = readChatWorkspace(conversation.id);
@@ -140,41 +148,52 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     setTurns(shared?.turns ?? (conversation.id === collaborationTurns[0].id ? collaborationTurns : [sample ? sampleTurn : {
       id: conversation.id, prompt: conversation.prompt, responses: getDemoResponses(conversation.prompt), timestamp: 'Sample conversation',
     }]));
-    setVersions({}); setSkillSelected(sample);
-    setSelectedId(conversation.id); setPrompt(sample ? sampleDraft : ''); setAttachment(null); setError('');
+    setVersions({}); setAddons(sample ? ['Advanced Math'] : []);
+    setSelectedId(conversation.id); setPrompt(sample ? sampleDraft : ''); setAttachments([]); setError('');
     setStatus('');
     setMobileOpen(false);
     requestAnimationFrame(() => inputRef.current?.focus());
+  };
+  const finishResponse = (next: ChatTurn[]) => {
+    setTurns(next);
+    setSubmitting(false);
+    const id = next[0]?.id;
+    if (!id) return;
+    try {
+      const saved = readChatWorkspace(id);
+      if (saved) writeSharedChat(id, saved.participants, next);
+    } catch { setStatus('Couldn’t update the shared conversation.'); }
+  };
+  const stopResponse = () => {
+    window.clearTimeout(timerRef.current);
+    setStatus('Response stopped.');
+    finishResponse(turns.map((turn, index) => index === turns.length - 1 ? { ...turn, responses: undefined } : turn));
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (submitting) return;
     const message = prompt.trim();
-    if (!message) { setStatus(''); setError('Enter a message before sending.'); inputRef.current?.focus(); return; }
+    if (!message && !attachments.length) { setStatus(''); setError('Enter a message before sending.'); inputRef.current?.focus(); return; }
     const sentAt = Date.now();
     const turn = {
-      id: crypto.randomUUID(), prompt: message, attachment: attachment?.name, responses: [],
+      id: crypto.randomUUID(), prompt: message, attachments: attachments.map(file => file.name), responses: [],
       timestamp: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(sentAt),
       sentAt,
+      agents: findComposerAgentNames(message, composerAgents),
+      skills: addons,
     };
     followResponse.current = true;
     setAnimateThreadEntry(!threaded && document.documentElement.dataset.input === 'pointer');
     setError(''); setStatus(''); setSubmitting(true);
-    setPrompt(''); setAttachment(null);
+    setPrompt(''); setAttachments([]);
     setTurns(current => [...current, turn]);
     if (!threaded) requestAnimationFrame(() => inputRef.current?.focus());
     timerRef.current = window.setTimeout(() => {
-      const completedTurn = { ...turn, responses: getDemoResponses(message) };
-      const next = [...turns, completedTurn];
-      setTurns(next);
-      if (chatId) {
-        try {
-          const saved = readChatWorkspace(chatId);
-          if (saved) writeSharedChat(chatId, saved.participants, next);
-        } catch { setStatus('Couldn’t update the shared conversation.'); }
-      }
-      setSubmitting(false);
-    }, 500);
+      const baseResponses = getDemoResponses(message);
+      const guidance = turn.skills.map(skill => skillGuidance[skill]).filter(Boolean);
+      const responses = guidance.length ? baseResponses.map(reply => [reply, ...guidance].join('\n\n')) : baseResponses;
+      finishResponse([...turns, { ...turn, responses }]);
+    }, 1600);
   };
   const selectAgent = (agent: FeaturedAgent) => {
     reset();
@@ -192,6 +211,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       turn.precedingReply ? `ONEchat: ${turn.precedingReply}` : '',
       `You: ${turn.prompt}`,
       turn.attachment ? `Attachment: ${turn.attachment}` : '',
+      ...(turn.attachments?.map(file => 'Attachment: ' + file) ?? []),
       ...(turn.collaboratorMessages?.map(message => `${message.name}: ${message.text}`) ?? []),
       turn.responses?.length ? `AI Assistant: ${turn.responses[versions[turn.id] ?? 0]}` : '',
     ].filter(Boolean).join('\n')).join('\n\n');
@@ -329,20 +349,10 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       <div className={threaded ? 'oc-thread-width oc-thread-dock' : 'oc-welcome'}>
         {!threaded && <h1>Good morning, <span>Daniel</span>!</h1>}
         <div className="oc-composer-area">
-          <input ref={fileRef} type="file" hidden onChange={event => {
-              const file = event.target.files?.[0]; event.target.value = '';
-              if (!file) return;
-              if (file.size > 10 * 1024 * 1024) { setStatus(''); setError('Choose an attachment smaller than 10 MB.'); return; }
-              setError(''); setAttachment(file); setStatus('Attachment added.');
-            }} />
-          <ChatComposer value={prompt} onChange={value => { setPrompt(value.slice(0, 4000)); setError(''); }} onSubmit={submit} inputRef={inputRef} placeholder={threaded ? 'Type a message' : 'Let’s discover what only you could ask'} error={error} errorId="oc-prompt-error" busy={submitting}
-            className={compactComposer ? 'oc-collaborative-composer' : ''} stacked={threaded && !compactComposer} emptyAction={threaded ? 'send' : 'voice'}
-            sendIcon={compactComposer ? <Asset src={agentAssets.send} /> : threaded ? <Send size={20} /> : undefined}
-            attachmentControls={skillSelected && <Button className="oc-skill-chip" aria-label="Remove Advanced Math skill" onClick={() => { setSkillSelected(false); setStatus('Advanced Math removed from this chat.'); }}><Library size={18} /><span>Advanced Math</span><X size={16} /></Button>}
-            onAttach={() => fileRef.current?.click()}
-            onDictate={() => setInfo({ title: 'Dictation unavailable', message: 'Type your message in the composer to continue.' })}
-            onVoice={() => setInfo({ title: 'Voice chat', message: 'Voice chat is shown in the design but is not connected in this prototype. Your microphone has not been accessed.' })} />
-          {attachment && <div className="oc-attachment"><span>{attachment.name}</span><Button size="icon" aria-label="Remove attachment" onClick={() => setAttachment(null)}><X size={16} /></Button></div>}
+          <ChatComposer key={composerSession} value={prompt} onChange={value => { setPrompt(value.slice(0, 4000)); setError(''); }} onSubmit={submit} onStop={stopResponse}
+            inputRef={inputRef} placeholder={threaded ? 'Type a message' : 'Let’s discover what only you could ask'} error={error} errorId="oc-prompt-error" busy={submitting}
+            attachments={attachments} onAttachmentsChange={files => { setAttachments(files); setError(''); }} onAttachmentError={message => { setError(message); setStatus(''); }}
+            addons={addons} onAddonsChange={setAddons} agents={composerAgents} />
           <div className="oc-feedback-area">
             <Feedback id="oc-prompt-error" message={error} tone="error" />
             <Feedback message={error ? '' : status} onDismiss={() => setStatus('')} />

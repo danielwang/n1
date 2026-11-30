@@ -13,10 +13,8 @@ body:has(.agent-chat) { margin: 0; }
 .ac-guidelines:hover { background: #c4cdd5; }
 .ac-guidelines::after { content: ''; position: absolute; inset: -4px 0; }
 .ac-composer-area { width: 100%; margin-top: 65px; position: relative; }
-.ac-composer-area .oc-composer { min-height: 52px; padding: 3px 11px; }
 .ac-feedback:has(.ui-feedback:not([hidden])) { margin-top: 8px; }
 .ac-feedback:empty { display: none; }
-.ac-send > .oc-loading { color: var(--oc-text); }
 .ac-starters-wrap { position: relative; width: min(680px, 100%); margin-top: 28px; left: -21px; }
 .ac-starters { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 2px; margin: -2px; }
 .ac-starters::-webkit-scrollbar { display: none; }
@@ -47,7 +45,6 @@ body:has(.agent-chat) { margin: 0; }
   .ac-content { width: calc(100% - 32px); margin: 64px auto 80px; }
   .ac-introduction { margin-top: 24px; text-align: left; }
   .ac-composer-area { margin-top: 32px; }
-  .ac-composer-area .oc-composer { padding: 3px; }
   .ac-starters-wrap { margin-top: 24px; }
   .ac-starters-wrap:has(> .ac-next)::before, .ac-next { right: -1px; }
   .ac-starter { scroll-margin-right: 48px; }
