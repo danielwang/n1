@@ -2,6 +2,8 @@ import { Input } from '../../components/ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { X } from '../../components/ui/solar-icons';
 import { Button } from '../../components/ui/button';
+import { Dialog } from '../../components/ui/dialog';
+import { Feedback } from '../../components/ui/feedback';
 import { assets } from './assets';
 import { useBranding } from '../../branding';
 import accountPanelTail from '../../assets/onechat/account-panel/bottom-left.svg';
@@ -69,6 +71,8 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
+  const [clearStorageOpen, setClearStorageOpen] = useState(false);
+  const [clearStorageError, setClearStorageError] = useState('');
   const accountArea = management ? 'management' : 'chats';
   const accountRef = useRef<HTMLElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +92,10 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
       if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
     };
     const dismissOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setAccountOpen(false); accountButtonRef.current?.focus(); }
+      if (event.key === 'Escape' && !accountRef.current?.querySelector('dialog[open]')) {
+        setAccountOpen(false);
+        accountButtonRef.current?.focus();
+      }
     };
     document.addEventListener('pointerdown', dismissOnOutsideClick);
     document.addEventListener('keydown', dismissOnEscape);
@@ -102,6 +109,20 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
     setAccountOpen(false);
     if (title === 'Account') { window.location.hash = '/onechat/account'; return; }
     onInfo({ title, message: `${accountArea === 'chats' ? 'Chat' : 'Management'} settings are simulated in this local prototype. No account service is connected.` });
+  };
+  const clearLocalStorage = () => {
+    try {
+      const storage = window.localStorage;
+      for (let index = storage.length - 1; index >= 0; index--) {
+        const key = storage.key(index);
+        if (key && /^(n1[.-]|onechat\.)/.test(key)) storage.removeItem(key);
+      }
+    } catch {
+      setClearStorageError('Couldn’t clear local storage. Check your browser’s storage settings and try again.');
+      return;
+    }
+    window.history.replaceState(null, '', '#/onechat');
+    window.location.reload();
   };
 
   return <>
@@ -169,10 +190,22 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
             <Button onClick={() => openAccountAction('Settings')}>Settings</Button>
             <Button onClick={() => openAccountAction('Account')}>Account</Button>
             <Button onClick={() => { setAccountOpen(false); window.location.hash = '/onechat/ui-library'; }}>UI Library</Button>
+            <Button aria-haspopup="dialog" onClick={() => {
+              setClearStorageError('');
+              setClearStorageOpen(true);
+            }}>Clear local storage</Button>
             <Button aria-label="Logout (return to demo login)" onClick={() => { setAccountOpen(false); window.location.hash = '/login'; }}>Logout</Button>
           </div>
         </div>
       </div>}
+      {clearStorageOpen && <Dialog title="Clear local storage?" confirmation onClose={() => setClearStorageOpen(false)}>{close => <>
+        <p>This removes ONEchat data saved in this browser, including projects, courses, shared chats, and preferences. You’ll return to the ONEchat home screen. This can’t be undone.</p>
+        <Feedback message={clearStorageError} tone="error" />
+        <div className="oc-dialog-actions">
+          <Button autoFocus variant="outline" onClick={close}>Cancel</Button>
+          <Button variant="destructive" onClick={clearLocalStorage}>Clear local storage</Button>
+        </div>
+      </>}</Dialog>}
       <Button ref={accountButtonRef} className="oc-account-button" aria-label="Daniel Wang, user account" aria-expanded={accountOpen} aria-controls={accountOpen ? `oc-user-panel-${mobile ? 'mobile' : 'desktop'}` : undefined} onClick={() => setAccountOpen(value => !value)}><span className="oc-avatar" aria-hidden="true">DW</span><span>Daniel Wang</span></Button>
       <Button size="icon" aria-label={`Notifications, ${unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notificationsOpen} onClick={onNotifications}><Asset src={assets.bell} />{unreadCount > 0 && <span className="oc-notification-count">{unreadCount}</span>}</Button>
     </footer>
