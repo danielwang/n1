@@ -1,6 +1,6 @@
 import { Input } from '../../components/ui/input';
 import { useEffect, useRef, useState } from 'react';
-import { X } from '../../components/ui/solar-icons';
+import { UsersGroup, X } from '../../components/ui/solar-icons';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { Feedback } from '../../components/ui/feedback';
@@ -11,12 +11,16 @@ import accountPanelRed from '../../assets/onechat/account-panel/red-blur.svg';
 import accountPanelCyan from '../../assets/onechat/account-panel/cyan-blur.svg';
 import { managementItems, managementChevron } from '../management/data';
 import { conversations, type Conversation } from './data';
+import { chatSharingChangeEvent, chatSharingPrefix, readSharedChatHistory } from './collaboration-data';
+import { workspaceChatHash, workspaceChatId } from './thread-data';
 import { AgentNavigation } from './AgentNavigation';
 import type { ChatAgent } from './agent-data';
 import './onechat.css';
 import './account-panel.css';
 
 type SidebarMode = 'chats' | 'agents';
+const historyGroups = ['Today', 'Previous 7 days', 'Older'] as const;
+const historyConversations = new Map(conversations.map(chat => [chat.id, chat]));
 export type Info = { title: string; message: string };
 
 function PrimaryNavigation({ currentPath, mobile, onClose, onNewChat }: Pick<SidebarProps, 'mobile' | 'onClose' | 'onNewChat'> & { currentPath: string }) {
@@ -70,6 +74,7 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   const [currentPath, setCurrentPath] = useState(() => window.location.hash);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [sharedHistory, setSharedHistory] = useState(() => management ? [] : readSharedChatHistory());
   const [accountOpen, setAccountOpen] = useState(false);
   const [clearStorageOpen, setClearStorageOpen] = useState(false);
   const [clearStorageError, setClearStorageError] = useState('');
@@ -78,13 +83,49 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const accountFirstActionRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const visible = conversations.filter(item => Boolean(item.archived) === archived && item.title.toLowerCase().includes(query.toLowerCase()));
+  const search = query.trim().toLowerCase();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weekStart = new Date(today);
+  weekStart.setDate(weekStart.getDate() - 7);
+  const sharedById = new Map(sharedHistory.map(chat => [chat.id, chat]));
+  const historyIds = new Set([...historyConversations.keys(), ...sharedById.keys()]);
+  const visible = Array.from(historyIds).flatMap(id => {
+    const conversation = historyConversations.get(id);
+    const shared = sharedById.get(id);
+    const title = conversation?.title ?? (shared?.prompt.trim().split('\n')[0] || 'Untitled chat');
+    const matches = title.toLowerCase().includes(search) || shared?.participants.some(person => (person.name || person.email).toLowerCase().includes(search));
+    if (Boolean(conversation?.archived) !== archived || !matches) return [];
+    const lastActivity = shared?.lastActivity ?? 0;
+    let group: typeof historyGroups[number] = conversation?.group ?? 'Older';
+    if (lastActivity >= today.getTime()) group = 'Today';
+    else if (lastActivity >= weekStart.getTime()) group = 'Previous 7 days';
+    else if (lastActivity > 0) group = 'Older';
+    return [{ id, title, conversation, shared, group, lastActivity }];
+  }).sort((first, second) => second.lastActivity - first.lastActivity);
+  const groups = historyGroups.map(group => ({
+    group,
+    items: visible.filter(item => item.group === group),
+  })).filter(({ items }) => items.length > 0);
   useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
   useEffect(() => {
     const syncPath = () => setCurrentPath(window.location.hash);
     window.addEventListener('hashchange', syncPath);
     return () => window.removeEventListener('hashchange', syncPath);
   }, []);
+  useEffect(() => {
+    if (management) return;
+    const refresh = () => setSharedHistory(readSharedChatHistory());
+    const refreshFromStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key.startsWith(chatSharingPrefix)) refresh();
+    };
+    window.addEventListener(chatSharingChangeEvent, refresh);
+    window.addEventListener('storage', refreshFromStorage);
+    return () => {
+      window.removeEventListener(chatSharingChangeEvent, refresh);
+      window.removeEventListener('storage', refreshFromStorage);
+    };
+  }, [management]);
   useEffect(() => {
     if (!accountOpen) return;
     accountFirstActionRef.current?.focus();
@@ -152,18 +193,35 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
       <div className="oc-history-body">
         {mode === 'chats' ? <>
           <div className="oc-history-search">
-            {searchOpen ? <Input unstyled ref={searchRef} aria-label="Search conversations" placeholder="Search conversations" value={query} onChange={event => setQuery(event.target.value)} /> : <span className="oc-section-label">{archived ? 'Archived' : 'Today'}</span>}
+            {searchOpen ? <Input unstyled ref={searchRef} aria-label="Search conversations" placeholder="Search conversations" value={query} onChange={event => setQuery(event.target.value)} /> : <h2 className="oc-section-label">{archived ? 'Archived' : groups[0]?.group ?? 'History'}</h2>}
             <Button size="icon" aria-expanded={searchOpen} aria-label={searchOpen ? 'Close conversation search' : 'Search conversations'} onClick={() => { setSearchOpen(!searchOpen); setQuery(''); }}>
               {searchOpen ? <X size={18} /> : <Asset src={assets.search} />}
             </Button>
           </div>
-          {(['Today', 'Previous 7 days'] as const).map((group, index) => {
-            const items = visible.filter(item => item.group === group);
-            return items.length > 0 && <div className="oc-history-group" key={group}>
-              {index > 0 && !archived && <h2 className="oc-section-label">{group}</h2>}
-              <ul>{items.map(item => <li key={item.id}><Button className="oc-history-item" title={item.title} aria-current={selectedId === item.id ? 'true' : undefined} onClick={() => onSelect(item)}>{item.title}</Button></li>)}</ul>
-            </div>;
-          })}
+          {groups.map(({ group, items }, index) => <div className="oc-history-group" key={group}>
+            {!archived && (index > 0 || searchOpen) && <h2 className="oc-section-label">{group}</h2>}
+            <ul>{items.map(chat => {
+              if (!chat.shared) {
+                const conversation = chat.conversation;
+                return conversation && <li key={chat.id}><Button className="oc-history-item" title={chat.title} aria-current={selectedId === chat.id ? 'true' : undefined} onClick={() => onSelect(conversation)}>{chat.title}</Button></li>;
+              }
+              const names = chat.shared.participants.slice(0, 2).map(person => person.name?.split(/\s+/)[0] || person.email.split('@')[0]).join(', ');
+              const remaining = chat.shared.participants.length - 2;
+              return <li key={chat.id}>
+                <Button className="oc-history-item oc-shared-history-item" title={chat.title} aria-current={selectedId === chat.id ? 'true' : undefined}
+                  onClick={() => {
+                    if (mobile) onClose();
+                    if (selectedId !== chat.id) window.location.hash = chat.id === workspaceChatId ? workspaceChatHash : `/onechat/chat/${encodeURIComponent(chat.id)}`;
+                  }}>
+                  <span className="oc-shared-history-text">
+                    <span>{chat.title}</span>
+                    <span>{names}{remaining > 0 && <span aria-hidden="true"> +{remaining}</span>}{remaining > 0 && <span className="oc-sr-only"> and {remaining} more</span>}</span>
+                  </span>
+                  <UsersGroup size={16} />
+                </Button>
+              </li>;
+            })}</ul>
+          </div>)}
           {!visible.length && <p className="oc-empty">No conversations found. Try another search.</p>}
         </> : <AgentNavigation onSelect={onSelectAgent} />}
       </div>

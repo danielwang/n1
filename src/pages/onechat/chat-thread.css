@@ -378,8 +378,25 @@
 .oc-response-model { color: var(--oc-muted); font-weight: 400; }
 .oc-response a { color: #0964c4; text-decoration: underline; }
 
-.oc-collaborative-invite.ui-button { background: var(--color-border); }
-.oc-collaborative-invite.ui-button:hover { background: var(--color-border-strong); }
+@media (min-width: 1024px) and (pointer: fine) {
+  .oc-collaborative-thread .oc-toolbar {
+    padding-inline-start: 21px;
+  }
+
+  .oc-collaborative-thread .oc-toolbar-controls {
+    --chat-toolbar-button-width: 36px;
+  }
+
+  .oc-collaborative-thread:not(.oc-research-workspace) .oc-toolbar-controls {
+    position: relative;
+    inset-block-start: calc(-1 * var(--spacing-sm));
+  }
+
+  .oc-collaborative-thread .oc-toolbar-controls .ui-button:is(.oc-chat-new, .oc-collaborative-invite, .oc-chat-options) {
+    width: var(--chat-toolbar-button-width);
+    min-width: var(--chat-toolbar-button-width);
+  }
+}
 
 .oc-toolbar:has(.oc-invite-spotlight) {
   position: relative;
@@ -391,9 +408,30 @@
   flex: none;
 }
 
-.oc-invite-anchor[data-spotlight] .oc-collaborative-invite:not(:focus-visible) {
-  outline: var(--focus-width) solid var(--color-primary);
-  outline-offset: 2px;
+.oc-collaborative-thread .oc-toolbar-controls .ui-button:is(.oc-chat-new, .oc-collaborative-invite, .oc-chat-options):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.oc-collaborative-thread .oc-toolbar-controls .ui-button:is(.oc-chat-new, .oc-collaborative-invite, .oc-chat-options):focus-visible::after,
+.oc-invite-anchor[data-spotlight] .oc-collaborative-invite::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--chat-toolbar-button-width, var(--touch-target));
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: var(--focus-width) solid var(--chat-toolbar-ring-color, var(--color-primary));
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .oc-collaborative-thread .oc-toolbar-controls {
+    --chat-toolbar-ring-color: Highlight;
+  }
 }
 
 .oc-invite-spotlight {
@@ -413,7 +451,7 @@
   content: '';
   position: absolute;
   inset-block-start: calc(-1 * var(--spacing-xs));
-  inset-inline-start: var(--spacing-xl);
+  inset-inline-start: calc((var(--chat-toolbar-button-width, var(--touch-target)) - var(--spacing-sm)) / 2);
   width: var(--spacing-sm);
   height: var(--spacing-sm);
   border-block-start: 1px solid var(--color-border);

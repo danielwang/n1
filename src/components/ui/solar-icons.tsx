@@ -52,6 +52,7 @@ import sparklesData from '@iconify-icons/solar/stars-linear';
 import trash2Data from '@iconify-icons/solar/trash-bin-trash-linear';
 import undo2Data from '@iconify-icons/solar/undo-left-linear';
 import userPlusData from '@iconify-icons/solar/user-plus-linear';
+import usersGroupData from '@iconify-icons/solar/users-group-rounded-bold';
 import xData from '@iconify-icons/solar/close-linear';
 import globalData from '@iconify-icons/solar/global-linear';
 import lockKeyholeData from '@iconify-icons/solar/lock-keyhole-linear';
@@ -60,7 +61,7 @@ import arrowRightUpData from '@iconify-icons/solar/arrow-right-up-linear';
 
 type SolarProps = Omit<IconProps, 'icon' | 'width' | 'height'> & { size?: number; width?: number | string; height?: number | string };
 
-function solarIcon(name: `solar:${string}-linear`, data: IconifyIcon) {
+function solarIcon(name: `solar:${string}-${'linear' | 'bold'}`, data: IconifyIcon) {
   return function SolarIcon({ size = 24, width, height, ...props }: SolarProps) {
     return <Icon icon={data} data-icon={name} width={width ?? size} height={height ?? size} aria-hidden="true" {...props} />;
   };
@@ -112,6 +113,7 @@ export const Trash2 = solarIcon('solar:trash-bin-trash-linear', trash2Data);
 export const Undo2 = solarIcon('solar:undo-left-linear', undo2Data);
 export const X = solarIcon('solar:close-linear', xData);
 export const UserPlus = solarIcon('solar:user-plus-linear', userPlusData);
+export const UsersGroup = solarIcon('solar:users-group-rounded-bold', usersGroupData);
 export const Globe = solarIcon('solar:global-linear', globalData);
 export const Lock = solarIcon('solar:lock-keyhole-linear', lockKeyholeData);
 export const CheckCircle = solarIcon('solar:check-circle-linear', checkCircleData);

@@ -6,6 +6,7 @@ export type ChatTurn = {
   attachment?: string;
   responses?: string[];
   timestamp: string;
+  sentAt?: number;
   sample?: boolean;
   presentation?: 'onechat' | 'agent';
   precedingReply?: string;
@@ -72,6 +73,22 @@ export const collaborationTurns: ChatTurn[] = [
 
 export const workspaceChatId = 'group-research-workspace';
 export const workspaceChatHash = '#/onechat/14ae3ea6-e1ac-46b4-84e8-7717b90b1839';
+export const seminarChatId = 'seminar-rehearsal';
+export const seminarTurns: ChatTurn[] = [
+  {
+    id: seminarChatId,
+    prompt: 'Can you help us rehearse our ten-minute seminar on how social media shapes campus news?',
+    collaboratorMessages: [
+      { name: 'Ben Davis', text: 'I’ll open with the example from the student newspaper. Can we leave time for Hannah to explain what we found in the survey?' },
+      { name: 'Hannah Shaw', text: 'Yes. I can cover the survey in three minutes if we limit the slides to the two strongest findings.' },
+    ],
+    responses: [
+      'Give Ben two minutes for the opening example, then hand over to Hannah for three minutes on the survey. Use the next three minutes to compare the findings with the example. Leave two minutes for the conclusion and one audience question. During rehearsal, time the handover as well as the individual sections.',
+    ],
+    timestamp: 'June 22, 2026, 3:10 PM',
+  },
+];
+
 export const workspaceTurns: ChatTurn[] = [
   {
     ...collaborationTurns[0],

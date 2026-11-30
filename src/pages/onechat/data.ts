@@ -1,4 +1,4 @@
-import { collaborationTurns, sampleTurn, workspaceChatId } from './thread-data';
+import { collaborationTurns, sampleTurn, seminarChatId, seminarTurns, workspaceChatId } from './thread-data';
 
 export interface Conversation {
   id: string;
@@ -21,6 +21,7 @@ export const conversations: Conversation[] = [
   { id: 'feedback', title: 'Review my essay structure', group: 'Today', prompt: 'What makes a clear and persuasive essay structure?' },
   { id: 'methods', title: 'Explore qualitative research methods', group: 'Previous 7 days', prompt: 'Compare common qualitative research methods.' },
   { id: 'citations', title: 'Understand citation styles', group: 'Previous 7 days', prompt: 'Help me understand when to use different citation styles.' },
+  { id: seminarChatId, title: 'Rehearse our seminar', group: 'Previous 7 days', prompt: seminarTurns[0].prompt },
   { id: 'presentation', title: 'Prepare for a seminar presentation', group: 'Previous 7 days', prompt: 'Help me prepare for a seminar presentation.' },
   { id: 'data', title: 'Interpret survey findings', group: 'Previous 7 days', prompt: 'What should I look for when interpreting survey findings?' },
   { id: 'questions', title: 'Develop interview questions', group: 'Previous 7 days', prompt: 'Help me develop open-ended research interview questions.' },

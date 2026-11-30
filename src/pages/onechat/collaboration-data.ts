@@ -1,4 +1,4 @@
-import { workspaceChatId, workspaceTurns, type ChatTurn, type CollaboratorMessage } from './thread-data';
+import { collaborationTurns, sampleTurn, seminarChatId, seminarTurns, workspaceChatId, workspaceTurns, type ChatTurn, type CollaboratorMessage } from './thread-data';
 
 export type ChatRole = 'view-only' | 'collaborator';
 export type ChatParticipant = { name?: string; email: string; role: ChatRole };
@@ -26,14 +26,18 @@ export function resolveParticipant(value: string): ChatParticipant | undefined {
   if (/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(email)) return { email, role: 'view-only' };
 }
 
-const sharingKey = (chatId: string) => `n1.chat-sharing.v1.${chatId}`;
+export const chatSharingPrefix = 'n1.chat-sharing.v1.';
+export const chatSharingChangeEvent = 'onechat:chat-sharing-change';
+const sharingKey = (chatId: string) => chatSharingPrefix + chatId;
 type SavedTurn = ChatTurn & { collaborator?: CollaboratorMessage };
+const sampleHistoryTurns = [...workspaceTurns, ...collaborationTurns, ...seminarTurns, sampleTurn];
+const seminarParticipants = workspaceParticipants.filter(person => person.name === 'Ben Davis' || person.name === 'Hannah Shaw');
 
 function isCollaboratorMessage(value: CollaboratorMessage) {
   return value && typeof value.name === 'string' && typeof value.text === 'string';
 }
 
-export function readChatWorkspace(chatId: string): { participants: ChatParticipant[]; turns: ChatTurn[] } | null {
+function readSavedChatWorkspace(chatId: string): { participants: ChatParticipant[]; turns: ChatTurn[] } | null {
   try {
     const stored = localStorage.getItem(sharingKey(chatId));
     if (!stored) return null;
@@ -74,12 +78,43 @@ export function readChatWorkspace(chatId: string): { participants: ChatParticipa
   }
 }
 
+export function readChatWorkspace(chatId: string) {
+  return readSavedChatWorkspace(chatId) ?? (chatId === seminarChatId ? { participants: seminarParticipants, turns: seminarTurns } : null);
+}
+
 export function readSharedChat(chatId: string) {
   const workspace = readChatWorkspace(chatId);
   return workspace?.participants.length ? workspace : null;
 }
 
+export function readSharedChatHistory() {
+  const ids = new Set([workspaceChatId, seminarChatId]);
+  try {
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      if (key?.startsWith(chatSharingPrefix)) ids.add(key.slice(chatSharingPrefix.length));
+    }
+  } catch { /* The sample workspace is still available without storage. */ }
+
+  return Array.from(ids).flatMap(id => {
+    const saved = readChatWorkspace(id) ?? (id === workspaceChatId ? { participants: workspaceParticipants, turns: workspaceTurns } : null);
+    if (!saved?.participants.length) return [];
+    const lastTurn = saved.turns[saved.turns.length - 1];
+    const sampleActivity = sampleHistoryTurns.some(turn => turn.id === lastTurn.id && turn.timestamp === lastTurn.timestamp);
+    const lastActivity = typeof lastTurn.sentAt === 'number' && Number.isFinite(lastTurn.sentAt)
+      ? lastTurn.sentAt
+      : sampleActivity ? 0 : Date.parse(lastTurn.timestamp) || 0;
+    return [{
+      id,
+      prompt: saved.turns[0].prompt,
+      participants: saved.participants,
+      lastActivity,
+    }];
+  });
+}
+
 export function writeSharedChat(chatId: string, participants: ChatParticipant[], turns: ChatTurn[]) {
-  if (participants.length || chatId === workspaceChatId) localStorage.setItem(sharingKey(chatId), JSON.stringify({ participants, turns }));
+  if (participants.length || chatId === workspaceChatId || chatId === seminarChatId) localStorage.setItem(sharingKey(chatId), JSON.stringify({ participants, turns }));
   else localStorage.removeItem(sharingKey(chatId));
+  window.dispatchEvent(new Event(chatSharingChangeEvent));
 }

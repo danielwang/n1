@@ -135,7 +135,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     followResponse.current = false;
     setPrivateMode(false);
     const sample = conversation.id === sampleTurn.id;
-    const shared = readSharedChat(conversation.id);
+    const shared = readChatWorkspace(conversation.id);
     setParticipants(shared?.participants ?? []);
     setTurns(shared?.turns ?? (conversation.id === collaborationTurns[0].id ? collaborationTurns : [sample ? sampleTurn : {
       id: conversation.id, prompt: conversation.prompt, responses: getDemoResponses(conversation.prompt), timestamp: 'Sample conversation',
@@ -151,9 +151,11 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     if (submitting) return;
     const message = prompt.trim();
     if (!message) { setStatus(''); setError('Enter a message before sending.'); inputRef.current?.focus(); return; }
+    const sentAt = Date.now();
     const turn = {
       id: crypto.randomUUID(), prompt: message, attachment: attachment?.name, responses: [],
-      timestamp: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date()),
+      timestamp: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(sentAt),
+      sentAt,
     };
     followResponse.current = true;
     setAnimateThreadEntry(!threaded && document.documentElement.dataset.input === 'pointer');
@@ -217,20 +219,22 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
 
   if (linkUnavailable) return <main className="oc-unavailable-chat"><h1>Invitation link unavailable</h1><p>Ask the conversation owner for a new link.</p><a href="#/onechat">Go to ONEchat</a></main>;
 
+  const newChatButton = <Button size="icon" className="oc-chat-new" aria-label="New chat" title="New chat" onClick={reset}><Asset src={assets.toolbarNew} /></Button>;
   const toolbar = (
   <header className="oc-toolbar">
     <div className="oc-toolbar-controls">
       <Button size="icon" className="oc-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></Button>
       {collapsed && <Button size="icon" className="oc-desktop-menu" aria-label="Expand navigation" onClick={() => setCollapsed(false)}><Menu size={22} /></Button>}
+      {canShare && newChatButton}
       {canShare ? <div className="oc-invite-anchor" data-spotlight={showSpotlight || undefined} onKeyDown={event => {
         if (showSpotlight && event.key === 'Escape') {
           event.preventDefault();
           closeSpotlight();
         }
       }}>
-        <Button ref={inviteRef} size="small" className="oc-collaborative-invite" disabled={submitting} aria-haspopup="dialog"
+        <Button ref={inviteRef} size="icon" className="oc-collaborative-invite" aria-label="Invite" title="Invite" disabled={submitting} aria-haspopup="dialog"
           aria-expanded={inviteOpen} aria-describedby={showSpotlight ? 'oc-invite-spotlight-description' : undefined} onClick={openInvite}>
-          <Asset src={inviteIcon} />Invite
+          <Asset src={inviteIcon} />
         </Button>
         {showSpotlight && <section className="oc-invite-spotlight" aria-labelledby="oc-invite-spotlight-title">
           <img className="oc-invite-spotlight-illustration" src={spotlightGroupChat} width={960} height={605} alt="Three teammates and an AI assistant in a shared chat." />
@@ -247,15 +251,10 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       </div> : <Button variant="outline" className="oc-model-selector" aria-haspopup="dialog" aria-expanded={modelOpen} onClick={() => setModelOpen(true)}>
         <Asset src={assets.model} /><span>GPT 5.1</span><Asset src={assets.chevron} />
       </Button>}
-      {participants.length > 0 && canShare && <Button size="small" className="oc-participant-list"
-        aria-label={`Manage ${participants.length} collaborators`} aria-haspopup="dialog" disabled={submitting} onClick={openInvite}>
-        {participants.slice(0, 3).map(person => <span key={person.email} className="oc-participant-initials" aria-hidden="true" title={person.name || person.email}>{participantInitials(person.name || person.email)}</span>)}
-        {participants.length > 3 && <span aria-hidden="true">+{participants.length - 3}</span>}
-      </Button>}
       <div className="oc-toolbar-actions">
-        <Button size="icon" aria-label="New chat" title="New chat" onClick={reset}><Asset src={assets.toolbarNew} /></Button>
+        {!canShare && newChatButton}
         {canShare && <DropdownMenu modal={false}>
-          <DropdownMenuTrigger asChild><Button size="icon" className="oc-chat-options" aria-label="Conversation options"><Asset src={workspaceDots} /></Button></DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild><Button size="icon" className="oc-chat-options" aria-label="Conversation options" title="Conversation options"><Asset src={workspaceDots} /></Button></DropdownMenuTrigger>
           <DropdownMenuContent className="oc-card-actions-menu" align="start" sideOffset={4}>
             <DropdownMenuGroup><DropdownMenuItem className="ui-button" onSelect={exportChat}><FileDownload size={18} />Export chat</DropdownMenuItem></DropdownMenuGroup>
           </DropdownMenuContent>
@@ -263,6 +262,11 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
         {threaded && privateMode && <Button size="icon" aria-label="Export chat" title="Export chat" onClick={exportChat}><FileDownload size={20} /></Button>}
         {!threaded && <Button size="icon" aria-label="Private chat" aria-pressed={privateMode} title="Private chat" onClick={() => { setPrivateMode(!privateMode); setStatus(`${privateMode ? 'Standard' : 'Private'} mode selected. This local prototype sends no messages and saves no chat history.`); }}><Asset src={assets.incognito} /></Button>}
       </div>
+      {participants.length > 0 && canShare && <Button size="small" className="oc-participant-list"
+        aria-label={`Manage ${participants.length} collaborators`} aria-haspopup="dialog" disabled={submitting} onClick={openInvite}>
+        {participants.slice(0, 3).map(person => <span key={person.email} className="oc-participant-initials" aria-hidden="true" title={person.name || person.email}>{participantInitials(person.name || person.email)}</span>)}
+        {participants.length > 3 && <span aria-hidden="true">+{participants.length - 3}</span>}
+      </Button>}
     </div>
     <div className="oc-toolbar-end">
       {!workspace && <Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}>

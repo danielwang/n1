@@ -72,7 +72,7 @@
 .oc-history-body { min-height: 0; flex: 1; overflow-y: auto; overflow-x: hidden; background: var(--oc-selection, rgb(255 255 255 / 12%)); border-radius: 12px; scrollbar-width: thin; scrollbar-color: #637381 transparent; }
 .oc-history-search { display: flex; align-items: center; justify-content: space-between; height: 42px; padding-left: 12px; padding-right: 8px; }
 .oc-section-label { font-size: 12px; line-height: 18px; font-weight: 700; text-transform: uppercase; color: var(--oc-nav-muted, #b4bec9); }
-.oc-history-search > .oc-section-label { padding-top: 8px; }
+.oc-history-search > .oc-section-label { margin: 0; padding-top: 8px; }
 .oc-history-search > button { width: 44px; height: 42px; min-height: 42px; }
 .oc-history-search input { min-width: 0; width: 100%; border: 0; border-radius: 4px; background: transparent; color: #fff; padding: 4px; font-size: 14px; }
 .oc-history-search input::placeholder { color: #d0d7df; }
@@ -80,6 +80,19 @@
 .oc-history-group h2 { height: 46px; padding: 16px 12px 8px; margin: 0; }
 .oc-history-item { display: block; width: 100%; min-height: 34px; height: 34px; padding: 6px 16px; border-radius: 4px; font-weight: 400; text-align: left; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .oc-history-item[aria-current="true"] { background: var(--oc-selection, rgb(255 255 255 / 12%)); }
+.oc-history-item.oc-shared-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--spacing-xs);
+  height: auto;
+  min-height: var(--touch-target);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+.oc-shared-history-item > svg { flex: none; color: var(--oc-nav-muted); }
+.oc-shared-history-text { display: grid; flex: 1; min-width: 0; text-align: start; }
+.oc-shared-history-text > span { overflow: hidden; text-overflow: ellipsis; }
+.oc-shared-history-text > span:last-child { color: var(--oc-nav-muted); font-size: 12px; line-height: 18px; }
 .oc-history-tabs { display: flex; flex-shrink: 0; height: 42px; }
 .oc-history-tabs > button { width: 50%; min-height: 42px; height: 42px; position: relative; padding: 0; font-size: 12px; text-transform: uppercase; font-weight: 600; }
 .oc-history-tabs > button .oc-asset { position: absolute; top: -12px; left: 0; }
