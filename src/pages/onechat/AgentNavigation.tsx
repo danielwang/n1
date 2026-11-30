@@ -1,15 +1,9 @@
 import { Button } from '../../components/ui/button';
 import { assets } from './assets';
-import { agentAssets, campusAgent, type ChatAgent } from './agent-data';
+import { campusAgent, type ChatAgent } from './agent-data';
+import { AgentAvatar } from './AgentAvatar';
 import { useAgentNavigation } from './AgentNavigationState';
 import './agent-navigation.css';
-
-export function AgentAvatar({ agent, large = false }: { agent: ChatAgent; large?: boolean }) {
-  return <span className={`ac-avatar ${large ? 'ac-avatar-large' : ''} ${agent.art ? `ac-art-${agent.art}` : ''} ${agent.iconSize === 36 ? 'ac-avatar--directory' : ''}`}>
-    <span className="ac-avatar-icon"><img src={agent.icon} alt="" draggable={false} /></span>
-    {agent.official && <img className="ac-official" src={large ? agentAssets.officialLarge : agentAssets.officialSmall} alt="Verified agent" />}
-  </span>;
-}
 
 export function AgentNavigation({ onSelect }: { onSelect: (agent: ChatAgent) => void }) {
   const { agent, collection, setCollection, pinned, agents } = useAgentNavigation();
@@ -21,7 +15,7 @@ export function AgentNavigation({ onSelect }: { onSelect: (agent: ChatAgent) => 
       {visible.map(item => <Button key={item.id} className="ac-agent-row" aria-label={item.name}
         aria-description={item.official ? 'Official university agent' : undefined}
         title={item.name} aria-current={item.id === agent.id ? 'true' : undefined} onClick={() => onSelect(item)}>
-        <AgentAvatar agent={item} /><span>{item.name}</span>
+        <AgentAvatar {...item} /><span>{item.name}</span>
       </Button>)}
       {!visible.length && <p className="oc-empty">No pinned agents. Open an agent’s options to pin it here.</p>}
     </div>

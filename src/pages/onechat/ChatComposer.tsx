@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/button';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Textarea } from '../../components/ui/textarea';
 import { FileText } from '../../components/ui/solar-icons';
-import { AgentAvatar } from './AgentNavigation';
+import { AgentAvatar } from './AgentAvatar';
 import type { ChatAgent } from './agent-data';
 import { assets } from './assets';
 import phiShield from '../../assets/onechat/phi-shield.svg';
@@ -317,7 +317,7 @@ export function ChatComposer({
           {highlightedText.map((part, index) => {
             if (index % 2 === 0) return part;
             const agent = agents.find(item => item.name === part.slice(1));
-            return <mark key={index}><span className="oc-prompt-mention-avatar">@{agent && <img src={agent.icon} alt="" />}</span>{part.slice(1)}</mark>;
+            return <mark key={index}><span className="oc-prompt-mention-avatar">@{agent && <AgentAvatar icon={agent.icon} variant="mention" />}</span>{part.slice(1)}</mark>;
           })}{value.endsWith('\n') ? '\n' : ''}
         </div>}
         <Textarea unstyled ref={input} aria-label="Message" aria-autocomplete={agents.length ? 'list' : undefined}
@@ -354,7 +354,7 @@ export function ChatComposer({
         {suggestions.length > 0 && <ul className="oc-prompt-agent-picker" id={id + '-agents'} role="listbox" aria-label="Agents">
           {suggestions.map(agent => <li key={agent.id} id={id + '-' + agent.id} role="option" aria-selected={agent === activeSuggestion}
             onPointerDown={event => event.preventDefault()} onClick={() => chooseAgent(agent)}>
-            <AgentAvatar agent={agent} /><span>{agent.name}</span>
+            <AgentAvatar {...agent} /><span>{agent.name}</span>
           </li>)}
         </ul>}
       </div>

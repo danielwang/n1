@@ -1,0 +1,18 @@
+.ui-tooltip {
+  --tooltip-background: #212b36;
+  box-sizing: border-box;
+  z-index: 500;
+  max-width: min(200px, calc(100vw - var(--spacing-lg)));
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--spacing-2xs);
+  background: var(--tooltip-background);
+  color: var(--color-white);
+  font: 400 12px/18px var(--font-sans);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ui-tooltip-arrow {
+  background: url('../../assets/ui-library/tooltip/arrow.svg') no-repeat;
+  fill: none;
+}

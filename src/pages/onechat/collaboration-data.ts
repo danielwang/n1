@@ -10,10 +10,6 @@ export const workspaceParticipants: ChatParticipant[] = [
   { name: 'Cindy Lim', email: 'cindy.lim@university.com', role: 'view-only' },
 ];
 
-export function participantInitials(label: string) {
-  return label.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
-}
-
 const contacts = [
   { name: 'John Smith', email: 'john.smith@university.com' },
   { name: 'Cindy Lim', email: 'cindy.lim@university.com' },

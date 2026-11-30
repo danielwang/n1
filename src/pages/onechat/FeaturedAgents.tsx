@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/button';
-import official from '../../assets/onechat/featured/official.svg';
+import { AgentAvatar } from './AgentAvatar';
 import arrow from '../../assets/onechat/featured/arrow.svg';
 import { featuredAgents, type FeaturedAgent } from './featured-agent-data';
 
@@ -27,10 +27,7 @@ export function FeaturedAgents({ onSelect, onBrowse }: {
             onFocus={() => setFocused(index)} onBlur={() => setFocused(null)} onClick={() => onSelect(agent)}>
             <span className={`oc-agent-art oc-agent-art--${agent.id}`} aria-hidden="true">
               {agent.background && <img className="oc-agent-background" src={agent.background} alt="" draggable={false} />}
-              <span className="oc-agent-avatar">
-                <span className="oc-agent-icon"><img src={agent.icon} alt="" draggable={false} /></span>
-                <img className="oc-agent-official" src={official} alt="" draggable={false} />
-              </span>
+              <AgentAvatar icon={agent.icon} variant="featured" official />
             </span>
             <span className="oc-agent-name">{agent.name}</span>
             <span className="oc-agent-description">{agent.description}</span>

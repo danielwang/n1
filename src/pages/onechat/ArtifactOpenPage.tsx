@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from 'react';
 import { Menu, Pencil, Share } from '../../components/ui/solar-icons';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
@@ -22,6 +23,7 @@ import moreIcon from '../../assets/onechat/artifact-open/more.svg';
 import fullscreenIcon from '../../assets/onechat/artifact-open/fullscreen.svg';
 import closeIcon from '../../assets/onechat/artifact-open/close.svg';
 import chevronRight from '../../assets/onechat/artifact-open/chevron-right.svg';
+import { AgentAvatar } from './AgentAvatar';
 import agentAvatar from '../../assets/onechat/artifact-open/agent-avatar.svg';
 import modelStart from '../../assets/onechat/artifact-open/model-start-compact.svg';
 import modelEnd from '../../assets/onechat/artifact-open/model-end-compact.svg';
@@ -153,9 +155,9 @@ export function ArtifactOpenPage() {
           <div className="ao-budget" role="meter" aria-label="Budget indicator" aria-valuemin={0} aria-valuemax={100} aria-valuenow={68} title="Budget indicator: 68% (demo)"><img src={compactBudget} alt="" width={24} height={24} /></div>
         </header>
         <div className="ao-messages">
-          <div className="ao-message ao-user-message"><span className="ao-user-avatar" aria-hidden="true">DW</span><p>create a single html page for website is under maintenance</p></div>
-          <div className="ao-assistant-message"><span className="ao-agent-avatar" aria-hidden="true"><Asset src={agentAvatar} /></span><div><strong>ONEChat</strong><p>Here’s a single-page maintenance notice. You can inspect the HTML or preview the page in the artifact panel.</p><Button className="ao-artifact-card" onClick={() => { setView('preview'); panel.current?.focus(); }}><img src={codeFile} alt="" /><span><strong>{artifactTitle}</strong><small>Code <span>Mar 29, 11:33AM</span></small></span><img src={chevronRight} alt="" /></Button><p>Let me know if you need any changes! 🚀</p></div></div>
-          {sent.map((item, index) => <div className="ao-message ao-user-message" key={index}><span className="ao-user-avatar" aria-hidden="true">DW</span><p>{item}</p></div>)}
+          <div className="ao-message ao-user-message"><UserAvatar initials="DW" /><p>create a single html page for website is under maintenance</p></div>
+          <div className="ao-assistant-message"><AgentAvatar variant="artifact" icon={agentAvatar} /><div><strong>ONEChat</strong><p>Here’s a single-page maintenance notice. You can inspect the HTML or preview the page in the artifact panel.</p><Button className="ao-artifact-card" onClick={() => { setView('preview'); panel.current?.focus(); }}><img src={codeFile} alt="" /><span><strong>{artifactTitle}</strong><small>Code <span>Mar 29, 11:33AM</span></small></span><img src={chevronRight} alt="" /></Button><p>Let me know if you need any changes! 🚀</p></div></div>
+          {sent.map((item, index) => <div className="ao-message ao-user-message" key={index}><UserAvatar initials="DW" /><p>{item}</p></div>)}
           {sent.length > 0 && <p className="ao-demo-note" role="status">Demo only: your message is stored on this page. No AI service was contacted.</p>}
         </div>
         <div className="ao-compose-wrap">

@@ -1,0 +1,41 @@
+.ac-avatar { position: relative; display: block; width: 36px; height: 36px; flex-shrink: 0; background: var(--color-surface-muted, #ecf0f3); border-radius: 8px; }
+.ac-avatar-icon { position: absolute; display: block; left: 6px; top: 6px; width: 24px; height: 24px; }
+.ac-avatar-icon > img { display: block; }
+.ac-official { position: absolute; left: 20px; top: 20px; }
+.ac-art-lyra .ac-avatar-icon > img { position: absolute; left: 15.63%; top: 0; width: 15.75px; height: 24px; object-fit: cover; }
+.ac-art-cassiopeia .ac-avatar-icon { background: #fff; }
+.ac-art-cassiopeia .ac-avatar-icon > img { position: absolute; top: 13.89%; left: 13.89%; width: 17.91px; height: 17.33px; object-fit: cover; }
+.ac-art-centaurus .ac-avatar-icon > img { position: absolute; top: 4.5px; left: 4.5px; width: 15px; height: 15px; object-fit: cover; }
+.ac-avatar-large { width: 64px; height: 64px; }
+.ac-avatar-large .ac-avatar-icon { left: 8px; top: 8px; width: 48px; height: 48px; }
+.ac-avatar-large .ac-official { left: 40px; top: 40px; }
+.ac-avatar--directory .ac-avatar-icon { transform: scale(.666667); transform-origin: top left; }
+.ac-avatar-large.ac-avatar--directory .ac-avatar-icon { transform: scale(1.333333); }
+
+.ep-avatar { position: relative; display: block; width: 48px; height: 48px; flex-shrink: 0; border-radius: 8px; background: #ecf0f3; }
+.ep-avatar-icon { position: absolute; left: 6px; top: 6px; width: 36px; height: 36px; }
+.ep-avatar-icon > img { display: block; max-width: none; }
+.ep-official-badge { position: absolute; left: 28px; top: 28px; display: block; }
+.ep-avatar--study .ep-avatar-icon > img { position: absolute; left: 4.57px; top: 4.57px; width: 26.86px; height: 26.86px; object-fit: cover; }
+
+.oc-agent-avatar { position: absolute; left: 6px; top: 6px; width: 36px; height: 36px; border-radius: 8px; background: #ecf0f3; }
+.oc-agent-art--academic .oc-agent-avatar { left: 7.78px; top: 7.78px; }
+.oc-agent-art--campus .oc-agent-avatar { left: 4.2px; top: 4.7px; }
+.oc-agent-icon { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; }
+.oc-agent-icon > img { display: block; }
+.oc-agent-art--library .oc-agent-icon > img { position: absolute; inset: 4.17% 6.79% 3.3% 8.33%; width: 20.37px; height: 22.21px; border-radius: 20.37px; object-fit: cover; }
+.oc-agent-art--academic .oc-agent-icon > img { width: 24px; height: 24px; object-fit: cover; }
+.oc-agent-art--campus .oc-agent-icon > img { position: absolute; left: 15.63%; top: 0; width: 15.75px; height: 24px; object-fit: cover; }
+.oc-agent-official { position: absolute; left: 20px; top: 20px; }
+
+.oc-assistant-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--color-surface-muted, #ecf0f3);
+}
+
+.ao-agent-avatar { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 8px; background: #ecf0f3; overflow: hidden; }
+.ao-agent-avatar .oc-asset { width: 24px; height: 24px; }

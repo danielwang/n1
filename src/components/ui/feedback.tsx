@@ -10,6 +10,7 @@ import bannerSuccessIcon from '../../assets/ui-library/messages/banner-success.s
 import bannerWarningIcon from '../../assets/ui-library/messages/banner-warning.svg';
 import bannerErrorIcon from '../../assets/ui-library/messages/banner-error.svg';
 import closeIcon from '../../assets/ui-library/messages/close.svg';
+import './feedback.css';
 
 type MessageTone = 'info' | 'success' | 'warning' | 'error';
 const messageIcons: Record<MessageTone, string> = { info: infoIcon, success: successIcon, warning: warningIcon, error: errorIcon };

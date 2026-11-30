@@ -1,6 +1,7 @@
 import { NativeSelect } from '../../components/ui/native-select';
 import { Input } from '../../components/ui/input';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import { Button } from '../../components/ui/button';
 import { Check, Plus } from '../../components/ui/solar-icons';
 import { defaultBranding, saveBranding, useBranding, type BrandImage, type BrandingSettings } from '../../branding';
@@ -179,7 +180,7 @@ export function BrandingSettings() {
         <section className="mis-branding-preview-stage" aria-label={`${preview === 'login' ? 'Login page' : preview === 'navigation' ? 'Navigation' : 'Favicon'} preview`}>
           <div className="mis-branding-browser-bar"><span className="mis-branding-browser-dots" aria-hidden="true"><i /><i /><i /></span><div className="mis-branding-browser-tab">{draft.favicon ? <img src={draft.favicon.dataUrl} alt="" /> : <span aria-hidden="true">◈</span>}<span>Aqua University</span></div></div>
           {preview === 'login' ? <div className="mis-branding-login-preview" style={{ backgroundImage: `linear-gradient(rgb(0 0 0 / ${draft.loginOverlayOpacity}%), rgb(0 0 0 / ${draft.loginOverlayOpacity}%)), url('${draft.loginBackground?.dataUrl || loginBackgroundDefault}')`, backgroundPosition: draft.loginBackgroundPosition }}><div><img src={draft.loginLogo?.dataUrl || loginLogoDefault} alt="Login page logo preview" /><span>Log in to AI portal</span><b>Sign in with Microsoft</b></div></div>
-            : preview === 'navigation' ? <div className="mis-branding-navigation-stage"><div className="mis-branding-sidebar-preview" style={{ backgroundColor: sidebarColor }}><img src={draft.sidebarLogo?.dataUrl || sidebarLogoDefault} alt="Navigation logo preview" /><span>New Chat</span><span>Courses</span><span>Artifacts</span><span>Projects</span><div><span style={{ backgroundColor: avatarColor }}>DW</span>Daniel Wang</div></div><div className="mis-branding-navigation-canvas"><span>ONEchat</span><div /></div></div>
+            : preview === 'navigation' ? <div className="mis-branding-navigation-stage"><div className="mis-branding-sidebar-preview" style={{ backgroundColor: sidebarColor }}><img src={draft.sidebarLogo?.dataUrl || sidebarLogoDefault} alt="Navigation logo preview" /><span>New Chat</span><span>Courses</span><span>Artifacts</span><span>Projects</span><div><UserAvatar initials="DW" className="mis-branding-avatar-preview" style={{ backgroundColor: avatarColor }} />Daniel Wang</div></div><div className="mis-branding-navigation-canvas"><span>ONEchat</span><div /></div></div>
               : <div className="mis-branding-favicon-stage"><div className="mis-branding-tab-preview">{draft.favicon ? <img src={draft.favicon.dataUrl} alt="Favicon preview" /> : <span aria-hidden="true">◈</span>}<span>Aqua University</span></div><div className="mis-branding-address-preview">example.local/onechat</div><p>Your favicon appears on the browser tab after saving.</p></div>}
         </section>
       </aside>

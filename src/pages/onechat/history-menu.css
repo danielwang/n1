@@ -1,0 +1,63 @@
+.oc-history-row { position: relative; }
+.oc-history-row:is(:hover, :focus-within, :has(> .oc-history-menu-trigger[data-state='open'])) > .oc-history-item {
+  background: var(--oc-selection, rgb(255 255 255 / 12%));
+}
+
+.oc-history-row:is(:hover, :focus-within, :has(> .oc-history-menu-trigger[data-state='open'])) > .oc-history-item:not(.oc-shared-history-item) {
+  padding-inline-end: var(--touch-target);
+}
+
+.oc-history-row:is(:hover, :focus-within, :has(> .oc-history-menu-trigger[data-state='open'])) > .oc-shared-history-item > svg {
+  visibility: hidden;
+}
+
+.oc-history-row > .ui-button.oc-history-menu-trigger {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  translate: 0 -50%;
+  min-height: 34px;
+  height: 34px;
+  opacity: 0;
+  pointer-events: none;
+  color: inherit;
+  transition-property: transform;
+}
+
+.oc-history-row > .oc-shared-history-item + .oc-history-menu-trigger { inset-inline-end: 3px; }
+
+.oc-history-menu-trigger circle { fill: currentColor; stroke: none; }
+
+.oc-history-row:is(:hover, :focus-within) > .oc-history-menu-trigger,
+.oc-history-row > .oc-history-menu-trigger[data-state='open'] { opacity: 1; pointer-events: auto; }
+
+.oc-history-menu.oc-card-actions-menu {
+  min-inline-size: 118px;
+  max-block-size: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+  display: grid;
+  gap: var(--spacing-3xs);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-medium);
+  font: 400 14px/22px var(--font-sans);
+}
+
+.oc-history-menu [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-2xs) var(--spacing-xs);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.oc-history-menu [role='menuitem'] > svg { flex: none; }
+.oc-history-dialog .ui-field { width: 100%; }
+
+@media (any-pointer: coarse) {
+  .oc-history-row > .oc-history-item:not(.oc-shared-history-item) { padding-inline-end: var(--touch-target); }
+  .oc-shared-history-item > svg { visibility: hidden; }
+  .oc-history-row > .ui-button.oc-history-menu-trigger { opacity: 1; pointer-events: auto; height: var(--touch-target); }
+  .oc-history-menu [role='menuitem'] { min-block-size: var(--touch-target); }
+}

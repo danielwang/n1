@@ -7,7 +7,7 @@ import closeIcon from '../../assets/notifications/close.svg';
 import lockIcon from '../../assets/onechat/artifact-share/lock.svg';
 import selectChevron from '../../assets/onechat/artifact-share/select-chevron.svg';
 import linkIcon from '../../assets/projects/share/link.svg';
-import userIcon from '../../assets/projects/share/user.svg';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import { projectUrl, type Project, type ProjectMember } from './project-data';
 import './project-share.css';
 
@@ -137,15 +137,14 @@ export function ShareProjectDialog({ project, onSave, onClose }: ShareProjectDia
           <h3 id={id + '-roster'}>People with access</h3>
           <ul className="pj-share-people">
             <li className="pj-share-row pj-share-row--owner">
-              <span className="pj-share-avatar pj-share-avatar--owner"><img src={userIcon} alt="" /></span>
+              <UserAvatar variant="you" className="pj-share-avatar--owner" />
               <div><p>You</p><p>Project owner</p></div>
               <span className="pj-share-owner-role">Owner</span>
             </li>
             {members.map(member => {
               const label = member.name || member.email;
-              const initials = member.name ? member.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('') : member.email.slice(0, 1);
               return <li className="pj-share-row" key={member.email}>
-                <span className="pj-share-avatar" aria-hidden="true">{initials.toUpperCase()}</span>
+                <UserAvatar name={label} />
                 <div><p>{label}</p>{member.name && <p>{member.email}</p>}</div>
                 <span className="pj-share-role">
                   <NativeSelect controlSize="small" aria-label={`Access for ${label}`} value={member.role} disabled={saving}

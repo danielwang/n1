@@ -70,7 +70,7 @@
 .mis-branding-sidebar-preview > img { display: block; width: 160px; max-width: 100%; height: 64px; margin-bottom: 8px; object-fit: contain; object-position: left center; }
 .mis-branding-sidebar-preview > span { font-size: 12px; line-height: 18px; }
 .mis-branding-sidebar-preview > div { display: flex; align-items: center; gap: 8px; margin-top: auto; font-size: 12px; }
-.mis-branding-sidebar-preview > div > span { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 6px; color: #161c24; font-size: 11px; font-weight: 600; }
+.mis-branding-sidebar-preview .mis-branding-avatar-preview { inline-size: 30px; block-size: 30px; border-radius: 6px; color: #161c24; font-size: 11px; }
 .mis-branding-navigation-canvas { padding: 28px 18px; background: #f9fafb; }
 .mis-branding-navigation-canvas > span { font-size: 14px; font-weight: 600; }
 .mis-branding-navigation-canvas > div { width: 90%; height: 60px; margin-top: 30px; border: 1px solid #dfe2e8; border-radius: 8px; background: #fff; }

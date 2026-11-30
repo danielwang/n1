@@ -1,0 +1,68 @@
+.oc-response-footer,
+.oc-response-actions,
+.oc-response-versions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.oc-response-footer {
+  justify-content: space-between;
+  margin-top: var(--spacing-sm);
+}
+
+.oc-response-versions {
+  flex-wrap: nowrap;
+}
+
+.oc-response-versions .ui-button--size-icon {
+  min-width: 24px;
+  width: 24px;
+}
+
+.oc-response-versions .ui-button--size-icon:disabled {
+  cursor: default;
+}
+
+.oc-response-actions > .ui-button--size-icon {
+  min-width: 36px;
+  width: 36px;
+}
+
+.oc-response-time {
+  color: var(--oc-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.oc-response-actions img {
+  display: block;
+  flex-shrink: 0;
+  max-width: none;
+  pointer-events: none;
+}
+
+.oc-response-status {
+  margin: 0;
+  color: var(--oc-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.oc-execution-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin: var(--spacing-md) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.oc-execution-detail dt { color: var(--color-text-muted); }
+.oc-execution-detail dd { margin: 0; }
+
+@media (pointer: coarse) {
+  .oc-response-actions .ui-button--size-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

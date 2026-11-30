@@ -1,0 +1,23 @@
+.ui-user-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-control);
+  background: var(--brand-avatar-color, #efc07b);
+  color: #000;
+  font: 600 16px/1 var(--font-sans);
+  vertical-align: middle;
+}
+
+.ui-user-avatar[data-size='small'] {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--spacing-3xs);
+  font-size: 10px;
+}
+
+.ui-user-avatar[data-variant='you'] { background: var(--color-surface-subtle); }
+.ui-user-avatar[data-variant='incognito'] { background: transparent; }
+.ui-user-avatar img { display: block; }

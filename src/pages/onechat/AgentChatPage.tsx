@@ -8,7 +8,7 @@ import { useNotifications } from '../../components/notifications/NotificationPro
 import { Asset, BudgetIndicator, SidebarContent } from './ChatShell';
 import { assets } from './assets';
 import { agentAssets, chatStarters, type ChatAgent } from './agent-data';
-import { AgentAvatar } from './AgentNavigation';
+import { AgentAvatar } from './AgentAvatar';
 import { useAgentNavigation } from './AgentNavigationState';
 import './agent-chat.css';
 
@@ -74,7 +74,7 @@ export function AgentChatPage() {
         <Button size="icon" aria-label="Private chat" aria-pressed={privateMode} onClick={() => { setPrivateMode(!privateMode); setStatus(`${privateMode ? 'Standard' : 'Private'} mode selected. This local demo never sends messages or saves chat history.`); }}><Asset src={assets.incognito} /></Button>
       </div><div className="oc-toolbar-end"><Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}><Bell size={20} /></Button><BudgetIndicator /></div></header>
       <section className="ac-content" aria-label="Agent conversation">
-        <div className="ac-profile"><AgentAvatar agent={agent} large /><h1>{agent.name}</h1></div>
+        <div className="ac-profile"><AgentAvatar {...agent} variant="profile" /><h1>{agent.name}</h1></div>
         <p className="ac-introduction">This learning assistant was created by the educational authority to provide guided support in this subject. It is designed to help you understand complex topics, improve study habits, and prepare effectively for assessments. Please feel free to ask questions or request help with any area of study.</p>
         <Button className="ac-guidelines" onClick={() => setDialog('guidelines')}><Asset src={agentAssets.guideline} />Read Guideline</Button>
         <div className="ac-composer-area">

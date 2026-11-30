@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Menu, Bell, FileDownload, X } from '../../components/ui/solar-icons';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
+import { Popover, PopoverAnchor, PopoverContent } from '../../components/ui/popover';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Feedback } from '../../components/ui/feedback';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import { useNotifications } from '../../components/notifications/NotificationProvider';
 import { assets } from './assets';
 import type { Conversation } from './data';
@@ -13,10 +15,12 @@ import { ChatComposer, findComposerAgentNames } from './ChatComposer';
 import { useAgentNavigation } from './AgentNavigationState';
 import { campusAgent, type ChatAgent } from './agent-data';
 import { Asset, BudgetIndicator, SidebarContent, type Info } from './ChatShell';
-import { ChatTranscript, downloadChatText } from './ChatTranscript';
+import { ChatTranscript } from './ChatTranscript';
+import { downloadText } from '../../lib/download-text';
 import { ShareChatDialog } from './ShareChatDialog';
 import { collaborationTurns, getDemoResponses, sampleDraft, sampleTurn, workspaceChatHash, workspaceChatId, workspaceTurns, type ChatTurn } from './thread-data';
-import { participantInitials, readChatWorkspace, readSharedChat, workspaceParticipants, writeSharedChat, type ChatParticipant } from './collaboration-data';
+import { readChatWorkspace, readSharedChat, workspaceParticipants, writeSharedChat, type ChatParticipant } from './collaboration-data';
+import { formatChatTranscript, getSampleConversationTurns } from './history-actions';
 import { artifacts, interactiveArtifact, readInteractiveArtifactTitle, type Artifact } from './artifact-data';
 import inviteIcon from '../../assets/onechat/collaboration/invite.svg';
 import spotlightGroupChat from '../../assets/onechat/collaboration/spotlight-group-chat.svg';
@@ -86,6 +90,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const timerRef = useRef<number>();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const threadHeadingRef = useRef<HTMLHeadingElement>(null);
   const followResponse = useRef(false);
 
   useEffect(() => {
@@ -145,9 +150,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     const sample = conversation.id === sampleTurn.id;
     const shared = readChatWorkspace(conversation.id);
     setParticipants(shared?.participants ?? []);
-    setTurns(shared?.turns ?? (conversation.id === collaborationTurns[0].id ? collaborationTurns : [sample ? sampleTurn : {
-      id: conversation.id, prompt: conversation.prompt, responses: getDemoResponses(conversation.prompt), timestamp: 'Sample conversation',
-    }]));
+    setTurns(shared?.turns ?? getSampleConversationTurns(conversation));
     setVersions({}); setAddons(sample ? ['Advanced Math'] : []);
     setSelectedId(conversation.id); setPrompt(sample ? sampleDraft : ''); setAttachments([]); setError('');
     setStatus('');
@@ -207,15 +210,12 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     window.location.hash = '/onechat/agent';
   };
   const exportChat = () => {
-    const text = turns.map(turn => [
-      turn.precedingReply ? `ONEchat: ${turn.precedingReply}` : '',
-      `You: ${turn.prompt}`,
-      turn.attachment ? `Attachment: ${turn.attachment}` : '',
-      ...(turn.attachments?.map(file => 'Attachment: ' + file) ?? []),
-      ...(turn.collaboratorMessages?.map(message => `${message.name}: ${message.text}`) ?? []),
-      turn.responses?.length ? `AI Assistant: ${turn.responses[versions[turn.id] ?? 0]}` : '',
-    ].filter(Boolean).join('\n')).join('\n\n');
-    downloadChatText(text, 'onechat-conversation.txt');
+    downloadText(formatChatTranscript(turns, versions), 'onechat-conversation.txt');
+  };
+  const goToChatTop = () => {
+    followResponse.current = false;
+    threadHeadingRef.current?.focus({ preventScroll: true });
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'instant' });
   };
   const saveParticipants = (next: ChatParticipant[]) => {
     if (!chatId) return;
@@ -235,7 +235,9 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
     inviteRef.current?.focus();
     dismissSpotlight();
   };
-  const sidebarProps = { onSelectAgent: openAgent, onNewChat: reset, onSelect: select, onInfo: setInfo, selectedId, defaultMode: showSample ? 'agents' as const : 'chats' as const, onNotifications: notifications.open, unreadCount: notifications.unreadCount, notificationsOpen: notifications.isOpen };
+  const sidebarProps = { onSelectAgent: openAgent, onNewChat: reset, onSelect: select, onInfo: setInfo, selectedId,
+    getActiveTranscript: (id: string) => id === chatId ? formatChatTranscript(turns, versions) : undefined,
+    defaultMode: showSample ? 'agents' as const : 'chats' as const, onNotifications: notifications.open, unreadCount: notifications.unreadCount, notificationsOpen: notifications.isOpen };
 
   if (linkUnavailable) return <main className="oc-unavailable-chat"><h1>Invitation link unavailable</h1><p>Ask the conversation owner for a new link.</p><a href="#/onechat">Go to ONEchat</a></main>;
 
@@ -246,29 +248,34 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       <Button size="icon" className="oc-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></Button>
       {collapsed && <Button size="icon" className="oc-desktop-menu" aria-label="Expand navigation" onClick={() => setCollapsed(false)}><Menu size={22} /></Button>}
       {canShare && newChatButton}
-      {canShare ? <div className="oc-invite-anchor" data-spotlight={showSpotlight || undefined} onKeyDown={event => {
-        if (showSpotlight && event.key === 'Escape') {
-          event.preventDefault();
-          closeSpotlight();
-        }
-      }}>
-        <Button ref={inviteRef} size="icon" className="oc-collaborative-invite" aria-label="Invite" title="Invite" disabled={submitting} aria-haspopup="dialog"
-          aria-expanded={inviteOpen} aria-describedby={showSpotlight ? 'oc-invite-spotlight-description' : undefined} onClick={openInvite}>
-          <Asset src={inviteIcon} />
-        </Button>
-        {showSpotlight && <section className="oc-invite-spotlight" aria-labelledby="oc-invite-spotlight-title">
+      {canShare ? <Popover open={showSpotlight}>
+        <PopoverAnchor asChild>
+          <div className="oc-invite-anchor" data-spotlight={showSpotlight || undefined}>
+            <Button ref={inviteRef} size="icon" className="oc-collaborative-invite" aria-label="Invite" title="Invite" disabled={submitting} aria-haspopup="dialog"
+              aria-expanded={inviteOpen} aria-describedby={showSpotlight ? 'oc-invite-spotlight-description' : undefined} onClick={openInvite}>
+              <Asset src={inviteIcon} />
+            </Button>
+          </div>
+        </PopoverAnchor>
+        <PopoverContent className="oc-invite-spotlight" align="start" sideOffset={16} collisionPadding={16}
+          aria-labelledby="oc-invite-spotlight-title" aria-describedby="oc-invite-spotlight-description"
+          onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
+          onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => {
+            event.preventDefault();
+            closeSpotlight();
+          }}>
           <img className="oc-invite-spotlight-illustration" src={spotlightGroupChat} width={960} height={605} alt="Three teammates and an AI assistant in a shared chat." />
           <h2 id="oc-invite-spotlight-title">Collaborate in ONEchat</h2>
           <p id="oc-invite-spotlight-description">Invite teammates to read the conversation or join in and ask AI follow-up questions together.</p>
           <Button size="icon" className="oc-invite-spotlight-dismiss" aria-label="Dismiss collaborative chat spotlight" onClick={closeSpotlight}>
             <X size={20} />
           </Button>
-          <Button variant="default" size="medium" aria-haspopup="dialog" onClick={() => {
+          <Button variant="default" size="small" aria-haspopup="dialog" onClick={() => {
             inviteRef.current?.focus();
             openInvite();
           }}>Invite teammates</Button>
-        </section>}
-      </div> : <Button variant="outline" className="oc-model-selector" aria-haspopup="dialog" aria-expanded={modelOpen} onClick={() => setModelOpen(true)}>
+        </PopoverContent>
+      </Popover> : <Button variant="outline" className="oc-model-selector" aria-haspopup="dialog" aria-expanded={modelOpen} onClick={() => setModelOpen(true)}>
         <Asset src={assets.model} /><span>GPT 5.1</span><Asset src={assets.chevron} />
       </Button>}
       <div className="oc-toolbar-actions">
@@ -284,7 +291,8 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       </div>
       {participants.length > 0 && canShare && <Button size="small" className="oc-participant-list"
         aria-label={`Manage ${participants.length} collaborators`} aria-haspopup="dialog" disabled={submitting} onClick={openInvite}>
-        {participants.slice(0, 3).map(person => <span key={person.email} className="oc-participant-initials" aria-hidden="true" title={person.name || person.email}>{participantInitials(person.name || person.email)}</span>)}
+        {participants.slice(0, 3).map(person => <UserAvatar key={person.email} size="small" title={person.name || person.email}
+          name={person.name || person.email} />)}
         {participants.length > 3 && <span aria-hidden="true">+{participants.length - 3}</span>}
       </Button>}
     </div>
@@ -342,8 +350,9 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       {threaded && <div className="oc-transcript-scroll" ref={scrollRef}>
         {workspace && toolbar}
         <section className="oc-thread-width oc-transcript" data-entering={animateThreadEntry && submitting || undefined} aria-labelledby="oc-thread-heading">
-          <h1 id="oc-thread-heading" className="oc-sr-only">{workspace ? 'Group research workspace' : 'Chat conversation'}</h1>
-          {turns.map(turn => <ChatTranscript key={turn.id} turn={turn} version={versions[turn.id] ?? 0} onVersionChange={version => setVersions(current => ({ ...current, [turn.id]: version }))} onInfo={setInfo} />)}
+          <h1 ref={threadHeadingRef} id="oc-thread-heading" className="oc-sr-only" tabIndex={-1}>{workspace ? 'Group research workspace' : 'Chat conversation'}</h1>
+          {turns.map(turn => <ChatTranscript key={turn.id} turn={turn} version={versions[turn.id] ?? 0} onVersionChange={version => setVersions(current => ({ ...current, [turn.id]: version }))}
+            onBackToTop={goToChatTop} onInfo={setInfo} />)}
         </section>
       </div>}
       <div className={threaded ? 'oc-thread-width oc-thread-dock' : 'oc-welcome'}>

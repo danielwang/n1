@@ -1,18 +1,23 @@
 import { Input } from '../../components/ui/input';
 import { useEffect, useRef, useState } from 'react';
 import { UsersGroup, X } from '../../components/ui/solar-icons';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import { Button } from '../../components/ui/button';
+import { Badge } from '../../components/ui/badge';
 import { Dialog } from '../../components/ui/dialog';
 import { Feedback } from '../../components/ui/feedback';
 import { assets } from './assets';
+import { downloadText } from '../../lib/download-text';
 import { useBranding } from '../../branding';
 import accountPanelTail from '../../assets/onechat/account-panel/bottom-left.svg';
 import accountPanelRed from '../../assets/onechat/account-panel/red-blur.svg';
 import accountPanelCyan from '../../assets/onechat/account-panel/cyan-blur.svg';
 import { managementItems, managementChevron } from '../management/data';
 import { conversations, type Conversation } from './data';
-import { chatSharingChangeEvent, chatSharingPrefix, readSharedChatHistory } from './collaboration-data';
-import { workspaceChatHash, workspaceChatId } from './thread-data';
+import { chatSharingChangeEvent, chatSharingPrefix, readChatWorkspace, readSharedChatHistory } from './collaboration-data';
+import { workspaceChatHash, workspaceChatId, workspaceTurns } from './thread-data';
+import { formatChatTranscript, getSampleConversationTurns, historyChangeEvent, historyStorageKey, readHistoryChanges, saveHistoryChange } from './history-actions';
+import { HistoryMenu } from './HistoryMenu';
 import { AgentNavigation } from './AgentNavigation';
 import type { ChatAgent } from './agent-data';
 import './onechat.css';
@@ -57,6 +62,7 @@ interface SidebarProps {
   onInfo: (info: Info) => void;
   onClose: () => void;
   selectedId?: string;
+  getActiveTranscript?: (id: string) => string | undefined;
   mobile?: boolean;
   collapsed?: boolean;
   onNotifications: () => void;
@@ -67,7 +73,7 @@ interface SidebarProps {
   management?: boolean;
 }
 
-export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedId, mobile, collapsed, onNotifications, unreadCount, notificationsOpen, onSelectAgent, defaultMode = 'chats', management = false }: SidebarProps) {
+export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedId, getActiveTranscript, mobile, collapsed, onNotifications, unreadCount, notificationsOpen, onSelectAgent, defaultMode = 'chats', management = false }: SidebarProps) {
   const branding = useBranding();
   const [mode, setMode] = useState<SidebarMode>(defaultMode);
   const [archived, setArchived] = useState(false);
@@ -75,6 +81,11 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [sharedHistory, setSharedHistory] = useState(() => management ? [] : readSharedChatHistory());
+  const [historyChanges, setHistoryChanges] = useState(readHistoryChanges);
+  const [historyDialog, setHistoryDialog] = useState<{ action: 'rename' | 'delete'; id: string; title: string } | null>(null);
+  const [historyTitle, setHistoryTitle] = useState('');
+  const [historyError, setHistoryError] = useState('');
+  const [historyStatus, setHistoryStatus] = useState('');
   const [accountOpen, setAccountOpen] = useState(false);
   const [clearStorageOpen, setClearStorageOpen] = useState(false);
   const [clearStorageError, setClearStorageError] = useState('');
@@ -83,6 +94,8 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   const accountButtonRef = useRef<HTMLButtonElement>(null);
   const accountFirstActionRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const historyTitleRef = useRef<HTMLInputElement>(null);
   const search = query.trim().toLowerCase();
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -93,9 +106,10 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   const visible = Array.from(historyIds).flatMap(id => {
     const conversation = historyConversations.get(id);
     const shared = sharedById.get(id);
-    const title = conversation?.title ?? (shared?.prompt.trim().split('\n')[0] || 'Untitled chat');
+    const change = Object.prototype.hasOwnProperty.call(historyChanges, id) ? historyChanges[id] : undefined;
+    const title = change?.title ?? conversation?.title ?? (shared?.prompt.trim().split('\n')[0] || 'Untitled chat');
     const matches = title.toLowerCase().includes(search) || shared?.participants.some(person => (person.name || person.email).toLowerCase().includes(search));
-    if (Boolean(conversation?.archived) !== archived || !matches) return [];
+    if (change?.deleted || (change?.archived ?? Boolean(conversation?.archived)) !== archived || !matches) return [];
     const lastActivity = shared?.lastActivity ?? 0;
     let group: typeof historyGroups[number] = conversation?.group ?? 'Older';
     if (lastActivity >= today.getTime()) group = 'Today';
@@ -109,6 +123,9 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   })).filter(({ items }) => items.length > 0);
   useEffect(() => { if (searchOpen) searchRef.current?.focus(); }, [searchOpen]);
   useEffect(() => {
+    if (historyDialog?.action === 'rename') historyTitleRef.current?.focus();
+  }, [historyDialog]);
+  useEffect(() => {
     const syncPath = () => setCurrentPath(window.location.hash);
     window.addEventListener('hashchange', syncPath);
     return () => window.removeEventListener('hashchange', syncPath);
@@ -116,13 +133,17 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   useEffect(() => {
     if (management) return;
     const refresh = () => setSharedHistory(readSharedChatHistory());
+    const refreshChanges = () => setHistoryChanges(readHistoryChanges());
     const refreshFromStorage = (event: StorageEvent) => {
       if (event.key === null || event.key.startsWith(chatSharingPrefix)) refresh();
+      if (event.key === null || event.key === historyStorageKey) refreshChanges();
     };
     window.addEventListener(chatSharingChangeEvent, refresh);
+    window.addEventListener(historyChangeEvent, refreshChanges);
     window.addEventListener('storage', refreshFromStorage);
     return () => {
       window.removeEventListener(chatSharingChangeEvent, refresh);
+      window.removeEventListener(historyChangeEvent, refreshChanges);
       window.removeEventListener('storage', refreshFromStorage);
     };
   }, [management]);
@@ -145,6 +166,31 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
       document.removeEventListener('keydown', dismissOnEscape);
     };
   }, [accountOpen]);
+
+  const updateHistory = (id: string, change: Parameters<typeof saveHistoryChange>[1], message: string) => {
+    try {
+      saveHistoryChange(id, change);
+      setHistoryStatus(message);
+      return true;
+    } catch {
+      const error = 'Couldn’t update chat history. Check your browser’s storage settings.';
+      if (historyDialog) setHistoryError(error);
+      else setHistoryStatus(error);
+      return false;
+    }
+  };
+  const openHistoryDialog = (action: 'rename' | 'delete', id: string, title: string) => {
+    setHistoryTitle(title);
+    setHistoryError('');
+    setHistoryDialog({ action, id, title });
+  };
+  const exportHistoryChat = (id: string, title: string, conversation?: Conversation) => {
+    const turns = readChatWorkspace(id)?.turns ?? (id === workspaceChatId ? workspaceTurns : conversation ? getSampleConversationTurns(conversation) : []);
+    const text = getActiveTranscript?.(id) || formatChatTranscript(turns);
+    if (!text) { setHistoryStatus('This conversation is no longer available to export.'); return; }
+    const filename = title.replace(/[<>:"/\\|?*]/g, '-').trim() || 'onechat-conversation';
+    downloadText(text, `${filename}.txt`);
+  };
 
   const openAccountAction = (title: 'Settings' | 'Account') => {
     setAccountOpen(false);
@@ -194,31 +240,37 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
         {mode === 'chats' ? <>
           <div className="oc-history-search">
             {searchOpen ? <Input unstyled ref={searchRef} aria-label="Search conversations" placeholder="Search conversations" value={query} onChange={event => setQuery(event.target.value)} /> : <h2 className="oc-section-label">{archived ? 'Archived' : groups[0]?.group ?? 'History'}</h2>}
-            <Button size="icon" aria-expanded={searchOpen} aria-label={searchOpen ? 'Close conversation search' : 'Search conversations'} onClick={() => { setSearchOpen(!searchOpen); setQuery(''); }}>
+            <Button ref={searchButtonRef} size="icon" aria-expanded={searchOpen} aria-label={searchOpen ? 'Close conversation search' : 'Search conversations'} onClick={() => { setSearchOpen(!searchOpen); setQuery(''); }}>
               {searchOpen ? <X size={18} /> : <Asset src={assets.search} />}
             </Button>
           </div>
           {groups.map(({ group, items }, index) => <div className="oc-history-group" key={group}>
             {!archived && (index > 0 || searchOpen) && <h2 className="oc-section-label">{group}</h2>}
             <ul>{items.map(chat => {
-              if (!chat.shared) {
-                const conversation = chat.conversation;
-                return conversation && <li key={chat.id}><Button className="oc-history-item" title={chat.title} aria-current={selectedId === chat.id ? 'true' : undefined} onClick={() => onSelect(conversation)}>{chat.title}</Button></li>;
-              }
-              const names = chat.shared.participants.slice(0, 2).map(person => person.name?.split(/\s+/)[0] || person.email.split('@')[0]).join(', ');
-              const remaining = chat.shared.participants.length - 2;
-              return <li key={chat.id}>
-                <Button className="oc-history-item oc-shared-history-item" title={chat.title} aria-current={selectedId === chat.id ? 'true' : undefined}
+              const names = chat.shared?.participants.slice(0, 2).map(person => person.name?.split(/\s+/)[0] || person.email.split('@')[0]).join(', ');
+              const remaining = (chat.shared?.participants.length ?? 0) - 2;
+              return <li key={chat.id} className="oc-history-row">
+                <Button className={`oc-history-item${chat.shared ? ' oc-shared-history-item' : ''}`} title={chat.title} aria-current={selectedId === chat.id ? 'true' : undefined}
                   onClick={() => {
+                    if (!chat.shared) { if (chat.conversation) onSelect({ ...chat.conversation, title: chat.title }); return; }
                     if (mobile) onClose();
                     if (selectedId !== chat.id) window.location.hash = chat.id === workspaceChatId ? workspaceChatHash : `/onechat/chat/${encodeURIComponent(chat.id)}`;
                   }}>
-                  <span className="oc-shared-history-text">
+                  {chat.shared ? <><span className="oc-shared-history-text">
                     <span>{chat.title}</span>
                     <span>{names}{remaining > 0 && <span aria-hidden="true"> +{remaining}</span>}{remaining > 0 && <span className="oc-sr-only"> and {remaining} more</span>}</span>
                   </span>
-                  <UsersGroup size={16} />
+                  <UsersGroup size={16} /></> : chat.title}
                 </Button>
+                <HistoryMenu title={chat.title} archived={archived}
+                  onRename={() => openHistoryDialog('rename', chat.id, chat.title)}
+                  onMove={() => {
+                    if (updateHistory(chat.id, { archived: !archived }, archived ? 'Chat restored to history.' : 'Chat archived.')) {
+                      requestAnimationFrame(() => searchButtonRef.current?.focus());
+                    }
+                  }}
+                  onDelete={() => openHistoryDialog('delete', chat.id, chat.title)}
+                  onExport={() => exportHistoryChat(chat.id, chat.title, chat.conversation)} />
               </li>;
             })}</ul>
           </div>)}
@@ -230,6 +282,34 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
         <Button aria-pressed={archived} onClick={() => setArchived(true)}>{archived && <Asset src={assets.historyTab} />}<span>Archived</span></Button>
       </div>}
     </section>}
+    <span className="oc-sr-only" role="status">{historyStatus}</span>
+    {historyDialog?.action === 'rename' && <Dialog title="Rename chat" className="oc-history-dialog" onClose={() => setHistoryDialog(null)}>{close =>
+      <form onSubmit={event => {
+        event.preventDefault();
+        const title = historyTitle.trim();
+        if (!title) { setHistoryError('Enter a chat title.'); return; }
+        if (updateHistory(historyDialog.id, { title }, 'Chat renamed.')) {
+          setHistoryDialog(null);
+          requestAnimationFrame(() => { if (!title.toLowerCase().includes(search)) searchRef.current?.focus(); });
+        }
+      }}>
+        <Input ref={historyTitleRef} label="Chat title" maxLength={120} value={historyTitle} onFocus={event => event.currentTarget.select()}
+          onChange={event => { setHistoryTitle(event.target.value); setHistoryError(''); }} />
+        {historyError && <p role="alert">{historyError}</p>}
+        <div className="oc-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button><Button type="submit" variant="default">Save</Button></div>
+      </form>
+    }</Dialog>}
+    {historyDialog?.action === 'delete' && <Dialog title="Delete chat?" confirmation onClose={() => setHistoryDialog(null)}>{close => <>
+      <p>“{historyDialog.title}” will be removed from your chat history.</p>
+      {historyError && <p role="alert">{historyError}</p>}
+      <div className="oc-dialog-actions"><Button variant="outline" onClick={close}>Cancel</Button>
+        <Button variant="destructive" onClick={() => {
+          if (!updateHistory(historyDialog.id, { deleted: true }, 'Chat deleted from history.')) return;
+          setHistoryDialog(null);
+          if (historyDialog.id === selectedId) onNewChat();
+          else requestAnimationFrame(() => searchButtonRef.current?.focus());
+        }}>Delete</Button></div>
+    </>}</Dialog>}
     <footer className="oc-account" ref={accountRef}>
       {accountOpen && <div className="oc-user-panel" id={`oc-user-panel-${mobile ? 'mobile' : 'desktop'}`} role="group" aria-label="User account" data-node-id="27275:13389">
         <div className="oc-user-panel-paper" aria-hidden="true">
@@ -264,8 +344,8 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
           <Button variant="destructive" onClick={clearLocalStorage}>Clear local storage</Button>
         </div>
       </>}</Dialog>}
-      <Button ref={accountButtonRef} className="oc-account-button" aria-label="Daniel Wang, user account" aria-expanded={accountOpen} aria-controls={accountOpen ? `oc-user-panel-${mobile ? 'mobile' : 'desktop'}` : undefined} onClick={() => setAccountOpen(value => !value)}><span className="oc-avatar" aria-hidden="true">DW</span><span>Daniel Wang</span></Button>
-      <Button size="icon" aria-label={`Notifications, ${unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notificationsOpen} onClick={onNotifications}><Asset src={assets.bell} />{unreadCount > 0 && <span className="oc-notification-count">{unreadCount}</span>}</Button>
+      <Button ref={accountButtonRef} className="oc-account-button" aria-label="Daniel Wang, user account" aria-expanded={accountOpen} aria-controls={accountOpen ? `oc-user-panel-${mobile ? 'mobile' : 'desktop'}` : undefined} onClick={() => setAccountOpen(value => !value)}><UserAvatar initials="DW" /><span>Daniel Wang</span></Button>
+      <Button size="icon" aria-label={`Notifications, ${unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notificationsOpen} onClick={onNotifications}><Badge count={unreadCount}><Asset src={assets.bell} /></Badge></Button>
     </footer>
   </>;
 }

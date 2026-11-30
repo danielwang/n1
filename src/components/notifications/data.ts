@@ -19,7 +19,7 @@ export interface NotificationItem {
   title: string;
   time: string;
   initialRead: boolean;
-  person?: { name: string; initials: string };
+  person?: { name: string };
   details: string;
   context: { label: string; value: string }[];
   nextStep: string;
@@ -39,11 +39,11 @@ export const demoNotifications: NotificationItem[] = [
     details: 'The selected model was temporarily unavailable. A backup model continued the conversation so the request could complete. This is a simulated event; no model call was made.',
     context: [{ label: 'Requested model', value: 'GPT 5.1' }, { label: 'Backup model', value: 'GPT 5 mini' }, { label: 'Conversation', value: 'Plan a literature review' }],
     nextStep: 'Check the model selector before your next message if you want to switch back.' },
-  { id: 'feedback-1026', type: 'message-feedback', scope: 'admin', title: 'Harry Smith submitted feedback on an agent response', time: '1 hour ago', initialRead: true, person: { name: 'Harry Smith', initials: 'H' },
+  { id: 'feedback-1026', type: 'message-feedback', scope: 'admin', title: 'Harry Smith submitted feedback on an agent response', time: '1 hour ago', initialRead: true, person: { name: 'Harry Smith' },
     details: 'Harry marked a Library Guide answer as unhelpful and noted that one of the suggested sources was not available through the university library.',
     context: [{ label: 'Agent', value: 'Library Guide' }, { label: 'Rating', value: 'Needs improvement' }, { label: 'Feedback', value: 'Suggested source was unavailable' }],
     nextStep: 'Review the agent’s source guidance and check that the linked library resources are up to date.' },
-  { id: 'user-budget-1026', type: 'user-budget', scope: 'admin', title: 'Sarah Chen has 5% of her monthly budget remaining', time: '2 hours ago', initialRead: true, person: { name: 'Sarah Chen', initials: 'S' },
+  { id: 'user-budget-1026', type: 'user-budget', scope: 'admin', title: 'Sarah Chen has 5% of her monthly budget remaining', time: '2 hours ago', initialRead: true, person: { name: 'Sarah Chen' },
     details: 'Sarah’s usage is close to her assigned monthly allowance. Her access is still active; it will pause at the limit unless her allocation changes.',
     context: [{ label: 'User', value: 'Sarah Chen' }, { label: 'Usage', value: '$47.50 of $50' }, { label: 'Remaining', value: '$2.50' }],
     nextStep: 'Discuss the user’s needs before changing the allocation in the full product. Budget management is not connected in this demo.' },

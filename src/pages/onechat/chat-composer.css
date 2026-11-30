@@ -209,7 +209,7 @@
 }
 
 @media (max-height: 640px) and (max-width: 767px) {
-  .oc-thread-page:has(.oc-prompt-box[data-expanded]) .oc-invite-spotlight,
+  body:has(.oc-thread-page .oc-prompt-box[data-expanded]) .oc-invite-spotlight,
   .oc-thread-page:has(.oc-prompt-box[data-expanded]) .oc-invite-anchor[data-spotlight] .oc-collaborative-invite:not(:focus-visible)::after {
     display: none;
   }

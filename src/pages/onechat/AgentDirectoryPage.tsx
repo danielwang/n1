@@ -7,6 +7,7 @@ import { Dialog } from '../../components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Feedback } from '../../components/ui/feedback';
 import { useNotifications } from '../../components/notifications/NotificationProvider';
+import { AgentAvatar } from './AgentAvatar';
 import { Asset, SidebarContent } from './ChatShell';
 import { assets } from './assets';
 import { useAgentNavigation } from './AgentNavigationState';
@@ -16,13 +17,6 @@ import moreActionsIcon from '../../assets/onechat/more-actions.svg';
 import { directoryArt, directoryStorageKey, loadPersonalAgents, officialAgents, sharedAgents, type DirectoryAgent } from './directory-data';
 import './agent-directory.css';
 
-function DirectoryAvatar({ agent }: { agent: DirectoryAgent }) {
-  return <span className={`ep-avatar ep-avatar--${agent.glyph}`} aria-hidden="true">
-    <span className="ep-avatar-icon"><img src={directoryArt[agent.glyph]} alt="" /></span>
-    {agent.scope === 'official' && <img className="ep-official-badge" src={directoryArt.official} alt="" />}
-  </span>;
-}
-
 function AgentCard({ agent, onOpen, onEdit, onShare }: {
   agent: DirectoryAgent; onOpen: () => void; onEdit?: () => void; onShare?: () => void;
 }) {
@@ -31,7 +25,7 @@ function AgentCard({ agent, onOpen, onEdit, onShare }: {
   const actionsLabel = `Actions for ${agent.name}`;
 
   return <article className={`ep-card ${agent.scope === 'mine' ? 'ep-card--personal' : ''}`} aria-label={agent.name}>
-    <div className="ep-card-heading"><DirectoryAvatar agent={agent} />
+    <div className="ep-card-heading"><AgentAvatar icon={directoryArt[agent.glyph]} variant="directory" art={agent.glyph} official={agent.scope === 'official'} />
       <h3><Button className="ep-card-open" onClick={onOpen} aria-label={`Chat with ${agent.name}`} aria-description={agent.scope === 'official' ? 'Official agent. Opens a local demo conversation.' : 'Opens a local demo conversation.'}>{agent.name}</Button></h3>
     </div>
     <p className="ep-card-description">{agent.description}</p>

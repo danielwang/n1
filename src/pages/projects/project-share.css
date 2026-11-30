@@ -75,26 +75,13 @@
 .pj-share-row p + p,
 .pj-share-owner-role { color: var(--color-text-muted); }
 
-.pj-share-lock,
-.pj-share-avatar {
+.pj-share-lock {
   display: grid;
   place-items: center;
   height: 36px;
 }
 
-.pj-share-avatar {
-  border-radius: 8px;
-  background: var(--brand-avatar-color, #efc07b);
-  color: #161c24;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.pj-share-avatar--owner {
-  width: 36px;
-  justify-self: center;
-  background: var(--color-surface-subtle);
-}
+.pj-share-avatar--owner { justify-self: center; }
 
 .pj-share-role { width: 122px; }
 

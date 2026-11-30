@@ -100,15 +100,6 @@
   gap: var(--spacing-2xs) var(--spacing-xs);
 }
 
-.oc-assistant-avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: var(--color-surface-muted, #ecf0f3);
-}
-
 .oc-assistant-message h2 {
   align-self: center;
   margin: 0;
@@ -130,19 +121,12 @@
 }
 
 .oc-response p,
-.oc-response-status,
 .oc-response-pending {
   margin: 0;
 }
 
-.oc-response-pending,
-.oc-response-status {
+.oc-response-pending {
   color: var(--oc-muted);
-}
-
-.oc-response-status {
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .oc-thread-references {
@@ -201,43 +185,6 @@
   font-weight: 400;
   text-align: left;
   color: inherit;
-}
-
-.oc-response-footer,
-.oc-response-actions,
-.oc-response-versions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.oc-response-footer {
-  justify-content: space-between;
-  margin-top: var(--spacing-sm);
-}
-
-.oc-response-versions {
-  flex-wrap: nowrap;
-}
-
-.oc-response-versions .ui-button--size-icon {
-  min-width: 24px;
-  width: 24px;
-}
-
-.oc-response-versions .ui-button--size-icon:disabled {
-  cursor: default;
-}
-
-.oc-response-actions > .ui-button--size-icon {
-  min-width: 36px;
-  width: 36px;
-}
-
-.oc-response-time {
-  color: var(--oc-muted);
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .oc-thread-dock {
@@ -305,7 +252,6 @@
 }
 
 @media (pointer: coarse) {
-  .oc-response-actions .ui-button--size-icon,
   .oc-skill-references .oc-skill-reference {
     min-width: 44px;
     min-height: 44px;
@@ -341,11 +287,6 @@
   }
 }
 
-.oc-toolbar:has(.oc-invite-spotlight) {
-  position: relative;
-  z-index: 2;
-}
-
 .oc-invite-anchor {
   position: relative;
   flex: none;
@@ -377,31 +318,8 @@
   }
 }
 
-.oc-invite-spotlight {
-  position: absolute;
-  inset-block-start: calc(100% + var(--spacing-md));
-  inset-inline-start: 0;
-  width: calc(10 * var(--spacing-xl));
-  padding: var(--spacing-lg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-white);
-  color: var(--color-text);
-  box-shadow: var(--shadow-medium);
-}
-
-.oc-invite-spotlight::before {
-  content: '';
-  position: absolute;
-  inset-block-start: calc(-1 * var(--spacing-xs));
-  inset-inline-start: calc((var(--chat-toolbar-button-width, var(--touch-target)) - var(--spacing-sm)) / 2);
-  width: var(--spacing-sm);
-  height: var(--spacing-sm);
-  border-block-start: 1px solid var(--color-border);
-  border-inline-start: 1px solid var(--color-border);
-  background: var(--color-white);
-  transform: rotate(45deg);
-}
+.oc-invite-spotlight { width: calc(10 * var(--spacing-xl)); }
+.oc-invite-spotlight > .ui-popover-surface { padding: var(--spacing-lg); }
 
 .oc-invite-spotlight-illustration {
   display: block;
@@ -432,33 +350,7 @@
 }
 
 @media (max-width: 767px) {
-  .oc-invite-anchor { position: static; }
-
-  .oc-invite-spotlight {
-    inset-block-start: calc(100% + var(--spacing-xs));
-    inset-inline-start: var(--spacing-md);
-    width: min(calc(10 * var(--spacing-xl)), calc(100% - 2 * var(--spacing-md)));
-    padding: var(--spacing-md);
-  }
-
-  .oc-invite-spotlight::before { display: none; }
-}
-
-@media (max-height: 560px) {
-  .oc-invite-spotlight {
-    max-height: calc(100dvh - 2 * var(--spacing-3xl) - var(--spacing-xs));
-    overflow: auto;
-  }
-
-  .oc-invite-spotlight::before { display: none; }
-
-  .oc-research-workspace .oc-transcript-scroll:has(.oc-invite-spotlight) {
-    container-type: size;
-  }
-
-  .oc-research-workspace .oc-invite-spotlight {
-    max-height: calc(100cqh - var(--oc-workspace-toolbar-height) - var(--spacing-md));
-  }
+  .oc-invite-spotlight > .ui-popover-surface { padding: var(--spacing-md); }
 }
 
 .oc-collaborative-thread .oc-toolbar-actions { margin-inline-start: 0; }
@@ -505,6 +397,7 @@
 }
 .oc-collaborators-notice img { flex: 0 0 auto; align-self: flex-start; }
 .oc-collaborators-link { border-top: 1px solid var(--color-border-strong); padding-block-start: var(--spacing-lg); }
+.oc-collaborators-dialog--sent .oc-collaborators-link { border-top: 0; padding-block-start: 0; }
 .oc-collaborators-link > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40px auto;
@@ -577,17 +470,6 @@
   gap: var(--spacing-3xs);
   margin-inline-start: var(--spacing-xs);
   padding-inline: 0;
-}
-
-.oc-participant-initials {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  background: var(--brand-avatar-color, #efc07b);
-  font-size: 10px;
-  font-weight: 600;
 }
 
 .oc-collaborator-message {

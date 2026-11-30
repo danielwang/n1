@@ -6,10 +6,14 @@ import { Bell, Check, Menu } from '../../components/ui/solar-icons';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Dialog } from '../../components/ui/dialog';
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../../components/ui/tooltip';
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItemIndicator, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
 import { Feedback } from '../../components/ui/feedback';
 import { ToggleButtonGroup } from '../../components/ui/toggle-button-group';
 import { Checkbox } from '../../components/ui/checkbox';
+import { Chip } from '../../components/ui/chip';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import { RadioGroup, RadioGroupItem } from '../../components/ui/radio-group';
 import { Switch } from '../../components/ui/switch';
 import * as SolarIcons from '../../components/ui/solar-icons';
@@ -19,8 +23,10 @@ import { useAgentNavigation } from '../onechat/AgentNavigationState';
 import type { ChatAgent } from '../onechat/agent-data';
 import type { Conversation } from '../onechat/data';
 import { appIconGroups, iconAssetUrl, needsDarkPreview, type AppIcon } from './icon-data';
+import { BadgeExamples } from './BadgeExamples';
+import { ChipExamples } from './ChipExamples';
+import { ResponseActionsExample } from './ResponseActionsExample';
 import selectChevron from '../../assets/onechat/artifact-share/select-chevron.svg';
-import removeSelection from '../../assets/forms/multi-select-remove.svg';
 import './ui-library.css';
 
 const colors = [
@@ -70,6 +76,39 @@ const messageCopy = {
   error: 'The file could not be added. Try again.',
 } as const;
 
+const popoverAlignments = ['start', 'center', 'end'] as const;
+const popoverPlacements = [
+  { side: 'top', edge: 'bottom', positions: ['left', 'center', 'right'] },
+  { side: 'right', edge: 'left', positions: ['top', 'center', 'bottom'] },
+  { side: 'bottom', edge: 'top', positions: ['left', 'center', 'right'] },
+  { side: 'left', edge: 'right', positions: ['top', 'center', 'bottom'] },
+] as const;
+const popoverExamples = popoverPlacements.flatMap(({ side, edge, positions }) => popoverAlignments.map((align, index) => ({
+  side, align, label: `${edge}-${positions[index]}`,
+})));
+
+const tooltipPlacements = [
+  { label: 'No arrow', side: 'top', showArrow: false },
+  { label: 'Top', side: 'top', showArrow: true },
+  { label: 'Bottom', side: 'bottom', showArrow: true },
+  { label: 'Left', side: 'left', showArrow: true },
+  { label: 'Right', side: 'right', showArrow: true },
+] as const;
+
+function TooltipExample({ placement, text }: { placement: (typeof tooltipPlacements)[number], text: string }) {
+  const [open, setOpen] = useState(false);
+
+  return <Tooltip open={open} onOpenChange={setOpen}>
+    <TooltipTrigger asChild>
+      <Button variant="outline" onClick={event => {
+        event.preventDefault();
+        setOpen(true);
+      }}>{placement.label}</Button>
+    </TooltipTrigger>
+    <TooltipContent side={placement.side} showArrow={placement.showArrow}>{text}</TooltipContent>
+  </Tooltip>;
+}
+
 export function UiLibraryPage() {
   const notifications = useNotifications();
   const navigation = useAgentNavigation();
@@ -91,6 +130,9 @@ export function UiLibraryPage() {
   const [dismissedMessages, setDismissedMessages] = useState<string[]>([]);
   const [messageActionStatus, setMessageActionStatus] = useState('');
   const [dialogVariant, setDialogVariant] = useState<'small' | 'medium' | 'large' | 'hidden' | null>(null);
+  const [popoverPlacement, setPopoverPlacement] = useState('top-center');
+  const [popoverItem, setPopoverItem] = useState<number>();
+  const popoverExample = popoverExamples.find(item => item.label === popoverPlacement) ?? popoverExamples[0];
   const [category, setCategory] = useState<Category>('foundations');
   const categoryTabs = useRef<HTMLDivElement>(null);
 
@@ -170,13 +212,10 @@ export function UiLibraryPage() {
                 <span className="oc-sr-only" id="ul-access-selection" aria-live="polite">
                   {selectedAccess.length ? `Selected: ${selectedAccess.join(', ')}` : 'No roles or groups selected'}
                 </span>
-                {selectedAccess.map(option => <span className="ul-select-chip" key={option}>
-                  <span className="ul-select-chip-label">{option}</span>
-                  <button type="button" className="ul-select-chip-remove" aria-label={`Remove ${option}`} onClick={() => {
-                    setSelectedAccess(current => current.filter(selected => selected !== option));
-                    accessTrigger.current?.focus();
-                  }}><img src={removeSelection} alt="" width="20" height="20" /></button>
-                </span>)}
+                {selectedAccess.map(option => <Chip className="ul-select-chip" key={option} label={option} size="small" onRemove={() => {
+                  setSelectedAccess(current => current.filter(selected => selected !== option));
+                  accessTrigger.current?.focus();
+                }} />)}
                 {!selectedAccess.length && <span className="ul-select-placeholder" aria-hidden="true">Select roles and groups</span>}
                 <DropdownMenuTrigger ref={accessTrigger} id="ul-access-select" className="ul-multi-select-trigger" aria-describedby="ul-access-selection">
                   <img src={selectChevron} alt="" width="20" height="20" />
@@ -244,6 +283,53 @@ export function UiLibraryPage() {
             {(['small', 'medium', 'large'] as const).map(size => <Button key={size} variant="outline" onClick={() => setDialogVariant(size)}>{size[0].toUpperCase() + size.slice(1)} dialog</Button>)}
             <Button variant="outline" onClick={() => setDialogVariant('hidden')}>Visually hidden heading</Button>
           </div></div></div>
+          <div className="ul-subsection"><h3>Popover</h3><div className="ul-subsection-content">
+            <label htmlFor="ul-popover-placement">Arrow placement</label>
+            <div className="ul-button-row ul-popover-placement">
+              <NativeSelect id="ul-popover-placement" value={popoverPlacement} onChange={event => setPopoverPlacement(event.target.value)}>
+                {popoverExamples.map(item => <option key={item.label} value={item.label}>{item.label}</option>)}
+              </NativeSelect>
+              <Popover>
+                <PopoverTrigger asChild><Button variant="default" size="large">Show popover</Button></PopoverTrigger>
+                <PopoverContent side={popoverExample.side} align={popoverExample.align} aria-labelledby="ul-popover-label" aria-describedby="ul-popover-description">
+                  <div className="ul-popover-label" id="ul-popover-label">{popoverExample.label}</div>
+                  <div className="ul-popover-description" id="ul-popover-description">Secondary text</div>
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div className="ul-button-row ul-popover-cases" role="group" aria-label="Popover action examples">
+              {popoverAlignments.map(align => <Popover key={align}>
+                <PopoverTrigger asChild><Button variant="outline">Choose item ({align})</Button></PopoverTrigger>
+                <PopoverContent align={align} className="ul-popover-actions" aria-label="Choose an item">
+                  {[1, 2, 3, 4].map(item => <PopoverClose asChild key={item}>
+                    <Button onClick={() => setPopoverItem(item)}>Item {item}</Button>
+                  </PopoverClose>)}
+                </PopoverContent>
+              </Popover>)}
+            </div>
+            <p className="ul-component-note" role="status">{popoverItem ? `Item ${popoverItem} selected.` : ''}</p>
+          </div></div>
+          <div className="ul-subsection"><h3>Tooltip</h3><div className="ul-subsection-content ul-tooltip-examples">
+            <TooltipProvider delayDuration={300}>
+              <div className="ul-tooltip-group" role="group" aria-labelledby="ul-tooltip-short">
+                <h4 id="ul-tooltip-short">Short text</h4>
+                <div className="ul-button-row">{tooltipPlacements.map(placement => <TooltipExample key={placement.label} placement={placement} text="View course details" />)}</div>
+              </div>
+              <div className="ul-tooltip-group" role="group" aria-labelledby="ul-tooltip-wrapping">
+                <h4 id="ul-tooltip-wrapping">Wrapping text</h4>
+                <div className="ul-button-row">{tooltipPlacements.map(placement => <TooltipExample key={placement.label} placement={placement} text="View the syllabus, upcoming assignments, and shared materials for this course." />)}</div>
+              </div>
+            </TooltipProvider>
+          </div></div>
+          <BadgeExamples />
+          <ChipExamples />
+          <div className="ul-subsection"><h3>User avatar</h3><div className="ul-button-row ul-avatar-examples">
+            <div><UserAvatar initials="DW" /><span>Initials</span></div>
+            <div><UserAvatar variant="incognito" /><span>Incognito</span></div>
+            <div><UserAvatar variant="you" /><span>You</span></div>
+            <div><UserAvatar initials="SU" size="small" /><span>Compact</span></div>
+          </div></div>
+          <ResponseActionsExample />
         </section>}
         {category === 'icons' && <section className="ul-section" id="ul-icons" aria-labelledby="ul-icons-heading">
           <h2 id="ul-icons-heading">Icons</h2>

@@ -1,10 +1,11 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/button';
 import { Dialog } from '../../components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '../../components/ui/dropdown-menu';
+import { Feedback } from '../../components/ui/feedback';
 import { Input } from '../../components/ui/input';
 import closeIcon from '../../assets/notifications/close.svg';
-import userIcon from '../../assets/projects/share/user.svg';
+import { UserAvatar } from '../../components/ui/user-avatar';
 import lockIcon from '../../assets/onechat/artifact-share/lock.svg';
 import chevron from '../../assets/onechat/artifact-share/select-chevron.svg';
 import copyIcon from '../../assets/onechat/artifact-share/copy.svg';
@@ -27,6 +28,8 @@ export function ShareChatDialog({ chatId, participants, onSave, onClose }: Share
   const [recipient, setRecipient] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [sent, setSent] = useState(false);
+  const [successDismissed, setSuccessDismissed] = useState(false);
   const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const linkInput = useRef<HTMLInputElement>(null);
@@ -36,6 +39,10 @@ export function ShareChatDialog({ chatId, participants, onSave, onClose }: Share
     person.email !== participants[index]?.email || person.role !== participants[index]?.role);
   const managing = participants.length > 0;
   const url = new URL(`#/onechat/chat/${encodeURIComponent(chatId)}`, window.location.href).href;
+
+  useEffect(() => {
+    if (sent) linkInput.current?.focus();
+  }, [sent]);
 
   const add = (event: FormEvent) => {
     event.preventDefault();
@@ -56,7 +63,13 @@ export function ShareChatDialog({ chatId, participants, onSave, onClose }: Share
   const save = (close: () => void) => {
     try {
       if (changed) onSave(draft);
-      close();
+      if (pending) {
+        setError('');
+        setStatus('');
+        setSent(true);
+      } else {
+        close();
+      }
     } catch {
       setError('Couldn’t save access. Try again.');
     }
@@ -75,9 +88,38 @@ export function ShareChatDialog({ chatId, participants, onSave, onClose }: Share
     }
   };
 
-  return <Dialog title={managing && !pending ? 'Manage Collaborators' : 'Invite Collaborators'} closeIcon={<img src={closeIcon} alt="" />}
-    className="pj-dialog pj-share-dialog oc-collaborators-dialog" onClose={onClose}>
-    {close => <>
+  const chatLink = <section className="oc-collaborators-link" aria-labelledby={id + '-link'}>
+    <h3 id={id + '-link'}>Link to the chat</h3>
+    <div>
+      <Input ref={linkInput} aria-labelledby={id + '-link'} controlSize="small" value={url} title={url} readOnly />
+      <a className="ui-button ui-button--size-icon" href={url} target="_blank" rel="noreferrer" aria-label="Open chat in a new tab"><img src={popOutIcon} alt="" /></a>
+      <Button size="medium" className="oc-collaborators-copy" onClick={copy}><img src={copyIcon} alt="" />{status ? 'Copied' : 'Copy'}</Button>
+    </div>
+  </section>;
+
+  const feedback = <>
+    <span role="status" className="oc-sr-only">{status}</span>
+    {error && <p id={id + '-error'} className="pj-share-error" role="alert">{error}</p>}
+  </>;
+
+  const title = sent ? 'Invitations sent' : managing && !pending ? 'Manage Collaborators' : 'Invite Collaborators';
+
+  return <Dialog title={title} closeIcon={<img src={closeIcon} alt="" />}
+    className={`pj-dialog pj-share-dialog oc-collaborators-dialog${sent ? ' oc-collaborators-dialog--sent' : ''}`} onClose={onClose}>
+    {close => sent ? <>
+      <div className="pj-share-body">
+        {!successDismissed && <Feedback appearance="alert" tone="success" message="Your invitees have been added to the chat."
+          onDismiss={() => {
+            setSuccessDismissed(true);
+            linkInput.current?.focus();
+          }} />}
+        {chatLink}
+        {feedback}
+      </div>
+      <footer className="pj-share-footer">
+        <Button variant="default" size="medium" onClick={close}>Done</Button>
+      </footer>
+    </> : <>
       <div className="pj-share-body" ref={setMenuContainer}>
         <form className="pj-share-add" onSubmit={add}>
           <label className="oc-sr-only" htmlFor={id + '-recipient'}>Names or email addresses</label>
@@ -95,13 +137,12 @@ export function ShareChatDialog({ chatId, participants, onSave, onClose }: Share
           <h3 id={id + '-people'}>Participants</h3>
           <ul className="pj-share-people">
             <li className="pj-share-row oc-collaborators-owner">
-              <span className="pj-share-avatar pj-share-avatar--owner"><img src={userIcon} alt="" /></span><p>You</p><span className="pj-share-owner-role">Owner</span>
+              <UserAvatar variant="you" className="pj-share-avatar--owner" /><p>You</p><span className="pj-share-owner-role">Owner</span>
             </li>
             {draft.map(person => {
               const name = person.name || person.email;
-              const initials = person.name ? person.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('') : person.email[0];
               return <li className="pj-share-row" key={person.email}>
-                <span className="pj-share-avatar" aria-hidden="true">{initials.toUpperCase()}</span>
+                <UserAvatar name={name} />
                 <div><p>{name}</p>{person.name && <p>{person.email}</p>}</div>
                 <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
@@ -123,16 +164,8 @@ export function ShareChatDialog({ chatId, participants, onSave, onClose }: Share
           </ul>
         </section>
         {pending && <p className="oc-collaborators-notice"><img src={infoIcon} alt="" />The invitees will be able to read the entire conversation including earlier messages.</p>}
-        {managing && !pending && draft.length > 0 && <section className="oc-collaborators-link" aria-labelledby={id + '-link'}>
-          <h3 id={id + '-link'}>Invitation link</h3>
-          <div>
-            <Input ref={linkInput} aria-label="Invitation link" controlSize="small" value={url} title={url} readOnly />
-            <a className="ui-button ui-button--size-icon" href={url} target="_blank" rel="noreferrer" aria-label="Open invitation link (new tab)"><img src={popOutIcon} alt="" /></a>
-            <Button size="medium" className="oc-collaborators-copy" onClick={copy}><img src={copyIcon} alt="" />{status ? 'Copied' : 'Copy'}</Button>
-          </div>
-        </section>}
-        <span role="status" className="oc-sr-only">{status}</span>
-        {error && <p id={id + '-error'} className="pj-share-error" role="alert">{error}</p>}
+        {managing && !pending && draft.length > 0 && chatLink}
+        {feedback}
       </div>
       <footer className="pj-share-footer">
         {pending && <Button variant="outline" size="medium" onClick={close}>Cancel</Button>}

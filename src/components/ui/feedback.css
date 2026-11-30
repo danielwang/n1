@@ -1,0 +1,27 @@
+.ui-message { display: flex; align-items: center; gap: 12px; min-width: 0; color: #161c24; font-size: 14px; line-height: 22px; }
+.ui-message-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 24px; width: 24px; height: 24px; }
+.ui-message-icon img { display: block; width: 24px; height: 24px; }
+.ui-message-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ui-message-action { flex: 0 0 auto; min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: #161c24; text-decoration: underline; font-weight: 600; }
+.ui-message-action:hover { color: #4759a7; }
+.ui-message-close { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+.ui-message-close img { display: block; width: 18px; height: 18px; }
+.ui-message--snackbar { width: 100%; min-height: 56px; gap: 8px; padding: 4px 0 4px 4px; border-radius: 8px; background: #fff; box-shadow: 0 8px 16px #919eab29; font-weight: 600; }
+.ui-message--snackbar .ui-message-icon { flex-basis: 48px; width: 48px; height: 48px; border-radius: 8px; background: #37c5f029; }
+.ui-message--snackbar[data-tone="success"] .ui-message-icon { background: #0f913b29; }
+.ui-message--snackbar[data-tone="warning"] .ui-message-icon { background: #e8831029; }
+.ui-message--snackbar[data-tone="error"] .ui-message-icon { background: #d8293429; }
+.ui-message--snackbar .ui-message-close { margin-right: 2px; }
+.ui-message--alert { min-height: 64px; padding: var(--spacing-xs) var(--spacing-3xs) var(--spacing-xs) var(--spacing-md); border-radius: 8px; background: #dff6f5; }
+.ui-message--alert[data-tone="success"], .ui-message--banner[data-tone="success"] { background: #cff9cc; }
+.ui-message--alert[data-tone="warning"], .ui-message--banner[data-tone="warning"] { background: #fdf0ce; }
+.ui-message--alert[data-tone="error"], .ui-message--banner[data-tone="error"] { background: #fde0d4; }
+.ui-message--banner { min-height: 50px; padding: 3px 4px 3px 16px; background: #dff6f5; }
+.ui-message--banner .ui-message-action { padding: 0; }
+
+@media (max-width: 767px) {
+  .ui-message { gap: 8px; }
+  .ui-message--snackbar { flex-wrap: wrap; }
+  .ui-message--snackbar .ui-message-text { flex-basis: calc(100% - 112px); }
+  .ui-message--snackbar .ui-message-action { margin-left: 56px; }
+}

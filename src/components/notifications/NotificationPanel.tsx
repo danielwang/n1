@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, Bell, Check, FileText, Gauge, ShieldAlert, ShieldCheck } from '../ui/solar-icons';
+import { UserAvatar } from '../ui/user-avatar';
 import { Button } from '../ui/button';
 import { Checkbox } from '../ui/checkbox';
 import { Dialog } from '../ui/dialog';
@@ -24,7 +25,7 @@ interface NotificationPanelProps {
 }
 
 function NotificationIcon({ item }: { item: NotificationItem }) {
-  if (item.person) return <span className="nf-avatar nf-avatar--person" aria-hidden="true">{item.person.initials}</span>;
+  if (item.person) return <UserAvatar name={item.person.name} />;
   if (item.type === 'model-availability') return <span className="nf-avatar" aria-hidden="true"><img src={bot} alt="" draggable={false} /></span>;
   if (item.type === 'model-fallback') return <span className="nf-avatar nf-avatar--api" aria-hidden="true"><img src={api} alt="" draggable={false} /></span>;
   const Icon = item.type === 'content-filter' ? ShieldAlert : item.type === 'moderation' ? ShieldCheck : item.type === 'budget-threshold' ? Gauge : FileText;

@@ -368,6 +368,8 @@ Respect reduced-motion preferences by removing non-essential movement, parallax,
 
 ## Components
 
+- Initials avatars display exactly two uppercase letters at every size. Use the first letter of the first two words in a name. For a single-word name or an email address, use the first two letters of the name or the part before the `@`. Repeat a lone letter and use `NA` when no letters are available. The You and incognito variants use their icons.
+
 - Do use `{components.card}` defaults as a starting point and adapt only with a documented reason.
 - Do provide clear hover, pressed, selected, disabled, and focus states.
 - Don’t introduce one-off radii, shadows, or spacing values without a system-level need.

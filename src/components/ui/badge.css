@@ -1,0 +1,42 @@
+.ui-badge {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.ui-badge-indicator {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  translate: 50% -50%;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding-inline: var(--spacing-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--badge-background, var(--color-border));
+  color: var(--badge-foreground, #212b36);
+  font: 600 14px/20px var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ui-badge-indicator:dir(rtl) { translate: -50% -50%; }
+.ui-badge-indicator[data-capped] { inset-inline-end: -2px; }
+
+.ui-badge-indicator[data-variant='dot'] {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: 10px;
+  block-size: 10px;
+  padding: 0;
+}
+
+.ui-badge-indicator[data-tone='primary'] { --badge-background: var(--color-text-muted); --badge-foreground: var(--color-white); }
+.ui-badge-indicator:is([data-tone='secondary'], [data-tone='info']) { --badge-background: #44adda; }
+.ui-badge-indicator[data-tone='success'] { --badge-background: var(--color-success); --badge-foreground: #000; }
+.ui-badge-indicator[data-tone='warning'] { --badge-background: var(--color-warning); }
+.ui-badge-indicator[data-tone='error'] { --badge-background: var(--color-error); --badge-foreground: var(--color-white); }
