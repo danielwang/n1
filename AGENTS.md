@@ -6,11 +6,18 @@
 
 The assumed product journey is: capture an idea, review its audience and validation signal, run or draft an experiment, and use the resulting evidence to decide what to build next. If a product requirement is incomplete, state the assumption in the relevant documentation or final handoff.
 
-## Source of truth
-
-- Read [`design.md`](./design.md) in full before making UI changes.
-- Treat it as the source of truth for visual direction, layout, typography, colors, spacing, responsive behavior, accessibility, motion, and interaction patterns.
-- Preserve existing project conventions unless they conflict with `design.md` or these instructions.
+## UI Design
+ 
+Read `DESIGN.repository.md` before making UI changes. Which design to follow depends on the story:
+ 
+- If the story has a Figma design, Figma decides what to build: layout, content and which components to use. `DESIGN.repository.md` is supporting guidance for anything Figma doesn't cover.
+- If the story has no Figma design, `DESIGN.repository.md` is the main design reference.
+- Follow its design principles, component selection and interaction patterns.
+- Reuse existing components and supported variants.
+- Treat the application theme and component library as the source of truth for implementation. Where Figma's values differ from the theme, use the theme and report the difference.
+- Do not override component styling or introduce unnecessary hardcoded values.
+- Report design system discrepancies rather than silently correcting them.
+- Do not modify shared components or theme tokens unless explicitly requested.
 
 ## Figma account
 

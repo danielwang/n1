@@ -226,7 +226,7 @@ Use color roles consistently for surfaces, text, borders, actions, feedback, foc
 
 ## Data-visualization color palette
 
-Use the color palette below for categorical series, charts, maps, and dashboards. Start at the first color and add colors only as needed. For sequential data, use a documented light-to-dark ramp derived from one hue rather than treating categorical colors as a scale.
+Use the color palette below for categorical series, charts, maps, dashboards, and illustrations. Start at the first color and add colors only as needed. For sequential data, use a documented light-to-dark ramp derived from one hue rather than treating categorical colors as a scale. For illustrations, select a small, purposeful subset of these colors to create clear visual hierarchy and consistent brand expression.
 
 | Token | Name | Resolved value | Intended use |
 |---|---|---|---|
@@ -303,6 +303,10 @@ Use the smallest token that preserves clear grouping. Related items use smaller 
 On mobile, use `{breakpoints.gutter-mobile}` gutters and a single-column flow. At tablet widths, use `{breakpoints.gutter-tablet}` and allow two-column layouts where content remains readable. At desktop widths, use `{breakpoints.gutter-desktop}`, the 12-column grid, and up to `{breakpoints.content-max}` content width. Wide layouts may add whitespace without widening reading measures.
 
 Interactive controls must provide at least `{components.primitive.touch-target}` square touch area, including when the visible icon is smaller. Avoid density that forces precision tapping, horizontal scrolling for ordinary content, or loss of context at narrow widths.
+
+# Illustrations
+
+Create simple, meaningful illustrations based on the user's task, screen context, and intended message. Use [unDraw](https://undraw.co/illustrations) as a visual reference, favouring clean vector graphics, minimal details, and clear visual metaphors. Use colours from the visualization palette above (`{colors.primitive.viz-astronaut-blue}` through `{colors.primitive.viz-rose-madder}`), choosing a small, purposeful subset to keep illustrations consistent with the brand. Avoid generic imagery, unnecessary decorative elements, and visual clutter. Every illustration should enhance understanding and complement the user experience rather than serve as decoration.
 
 # Buttons
 
@@ -394,26 +398,5 @@ Respect reduced-motion preferences by removing non-essential movement, parallax,
 - Do honor reduced-motion preferences.
 - Don’t use looping, flashing, parallax, or delayed transitions that interfere with usability.
 
-## Hard UI rules
 
-Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining.
-No Rounded card with a colored left-border accent
-No emoji as icons or bullets in the UI
-No gradient
-No pill badges or eyebrow tags above headlines.
-No glassmorphism, blur, or glow.
-No decorative shadows; shadow only on floating layers.
-No icon in a colored rounded square, and no decorative icons.
-No centered-everything layouts.
-No three-up feature grids.
-No cards inside cards, and no card where spacing would do.
-No hero filler (blobs, 3D shapes, tilted screenshots).
-No fake content (logos, testimonials, stats, lorem ipsum).
-No decorative motion (scroll fade-ins, parallax, shimmer).
-No hover scale or lift.
-No marketing-adjective copy.
-No placeholder-as-label, and no vague errors.
-One primary button per view, with outcome-named labels.
-No default palette or typeface, and one accent color with one purpose.
-Do not create new components 
 
