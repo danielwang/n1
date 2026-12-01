@@ -46,6 +46,18 @@
 .management-page.oc-is-collapsed .mg-nav-item { width: 48px; justify-content: center; margin-inline: auto; padding: 0; }
 .mg-main { grid-column: 2; min-width: 0; overflow-y: auto; outline: 0; background: #f9fafb; }
 .mg-dashboard { width: min(1054px, calc(100% - 64px)); margin: 34px auto 56px; }
+.mg-content {
+  --mg-page-inset: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  width: min(1200px, calc(100% - 2 * var(--mg-page-inset)));
+  margin: var(--spacing-lg) auto var(--spacing-2xl);
+  color: var(--color-text);
+}
+.mg-page-header { display: grid; gap: var(--spacing-xs); }
+.mg-page-header h1 { margin: 0; font-size: 24px; line-height: 36px; font-weight: 700; }
+.mg-page-header p { margin: 0; font-size: 14px; line-height: 22px; }
 .mg-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
 .mg-tabs { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 678px; min-width: 0; max-width: 100%; min-height: 43px; margin: 0; padding: 3px 4px; border: 1px solid #c4cdd5; border-radius: 8px; background: #fff; }
 .mg-tabs .ui-button { min-height: 36px; height: 36px; padding: 0 8px; gap: 8px; color: #637381; white-space: nowrap; font-size: 14px; line-height: 22px; font-weight: 600; }
@@ -146,12 +158,14 @@
   .mg-ask-resize { display: none; }
 }
 @media (max-width: 1023px) {
+  .mg-content { --mg-page-inset: var(--spacing-lg); }
   .management-page.mg-ask-open, .management-page.oc-is-collapsed.mg-ask-open { grid-template-columns: 0 minmax(0, 1fr); }
   .mg-mobile-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: #fff; border-bottom: 1px solid #dfe2e8; }
   .mg-navigation-dialog .oc-nav-intro { max-height: none; flex: 1; margin-bottom: 0; }
   .mg-navigation-dialog .mg-nav { overflow-y: auto; }
 }
 @media (max-width: 767px) {
+  .mg-content { --mg-page-inset: var(--spacing-md); }
   .mg-mobile-toolbar { padding: 8px 16px; }
   .mg-dashboard { width: calc(100% - 32px); margin-top: 24px; }
   .mg-toolbar { align-items: center; flex-wrap: wrap; gap: 8px; }

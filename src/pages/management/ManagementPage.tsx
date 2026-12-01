@@ -49,8 +49,9 @@ export function ManagementPage() {
   const agentChild = section === 'agents'
     ? managementAgentChildren.find(child => child.id === (subsection || 'official'))
     : undefined;
-  const title = agentChild ? `${agentChild.label} Agents` : item?.label || 'Dashboard';
-  const isDashboard = section === 'dashboard' || !item;
+  const sectionTitle = item?.id === 'users-management' ? item.pageTitle : item?.label ?? 'Dashboard';
+  const title = agentChild ? `${agentChild.label} Agents` : sectionTitle;
+  const isDashboard = !item || item.id === 'dashboard';
 
   function downloadDashboard() {
     const rows = [['Metric', 'Value', 'Change vs previous 30 days'], ...metrics.map(metric => [metric.label, metric.value, metric.change])];
@@ -146,7 +147,16 @@ export function ManagementPage() {
           </TabsContent>)}
           </Tabs>
         </div>
-      </> : section === 'instance-settings' ? <InstanceSettingsPage /> : <div className="mg-dashboard"><section className="mg-card mg-empty-panel"><h1>{title}</h1><p>This management section is a placeholder in the local prototype. No changes are made to a live service.</p><Button variant="outline" onClick={() => { window.location.hash = '/onechat/management/dashboard'; }}>Back to dashboard</Button></section></div>}
+      </> : <div className="mg-content">
+        <header className="mg-page-header">
+          <h1>{title}</h1>
+          <p>{item.description}</p>
+        </header>
+        {item.id === 'instance-settings' ? <InstanceSettingsPage /> : <div className="mg-card mg-empty-panel">
+          <p>This management section is a placeholder in the local prototype. No changes are made to a live service.</p>
+          <Button variant="outline" onClick={() => { window.location.hash = '/onechat/management/dashboard'; }}>Back to dashboard</Button>
+        </div>}
+      </div>}
     </main>
     <div id="mg-ask-panel" className="mg-ask-column" hidden={!askOpen || !isDashboard}><DashboardAskPane width={askWidth} onWidthChange={setAskWidth} onClose={closeAsk} /></div>
     {mobileOpen && <Dialog title="Management navigation" hideHeading className="oc-navigation-dialog mg-navigation-dialog" onClose={() => setMobileOpen(false)}>{close => <div className="oc-sidebar-content"><SidebarContent {...sidebarProps} mobile onClose={close} /></div>}</Dialog>}

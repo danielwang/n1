@@ -77,55 +77,49 @@ export function InstanceSettingsPage() {
   };
   const selected = instanceSettingsNav.find(item => item.id === section);
 
-  return <div className="mis-page">
-    <header className="mis-page-header">
-      <h1>Instance Settings</h1>
-      <p>Configure organisation-wide settings and preferences that determine how your nebulaONE environment is set up and operates.</p>
-    </header>
-    <div className="mis-card">
-      <nav className="mis-side-nav" aria-label="Instance settings sections">
-        <div className="mis-side-nav-items">
-          {instanceSettingsNavGroups.map(group => <div className="mis-side-nav-group" key={group.label}>
-            <h2 className="mis-side-nav-heading">{group.label}</h2>
-            <div className="mis-side-nav-group-items">{group.items.map(item => <Button key={item.id} className="mis-side-nav-item" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setStatus(''); }}>
-            {item.id === 'models' ? <ModelIcon /> : <span className="mis-nav-icon"><img src={item.icon!} alt="" /></span>}
-            <span>{item.label}</span>
-            </Button>)}</div>
-          </div>)}
-        </div>
-        <div className="mis-side-nav-brand">
-          <Button className="mis-side-nav-item" aria-current={section === 'nebulaone' ? 'page' : undefined} onClick={() => { setSection('nebulaone'); setStatus(''); }}><span className="mis-nebula-icon"><img src={nebula} alt="" /><img src={nebulaDot} alt="" /></span><span>nebulaONE</span></Button>
-        </div>
-      </nav>
-      <div className="mis-content">
-        {section === 'onechat' ? <>
-          <h2>ONEchat</h2>
-          <div className="mis-tabs" role="tablist" aria-label="ONEchat settings">
-            {tabs.map((name, index) => <Button key={name} id={`mis-tab-${index}`} role="tab" aria-controls="mis-tab-panel" aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)} onKeyDown={event => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-              setTab(tabs[next]);
-              document.getElementById(`mis-tab-${next}`)?.focus();
-            }}>{name}</Button>)}
-          </div>
-          <div id="mis-tab-panel" role="tabpanel" aria-labelledby={`mis-tab-${tabs.indexOf(tab)}`} className="mis-tab-panel">
-            {tab === 'General Setting' ? <form className="mis-form" onSubmit={save} noValidate>
-              <div className="mis-form-fields">
-                <div className="mis-feature mis-feature-intro"><div><h3 id="mis-feature-onechat">ONEchat</h3><p>A streamlined interface that becomes the landing page for all users. ONEchat includes file handling, image generation, and web search capabilities, plus access to AI models you select.</p></div><FeatureSwitch id="mis-feature-onechat" checked={draft.onechat} onChange={() => update('onechat', !draft.onechat)} /></div>
-                <div className="mis-name-group">
-                  <div className="mis-name-heading"><label id="mis-name-heading" htmlFor="mis-custom-name">Customize ONEchat Name</label><Button size="icon" aria-label="About custom name" aria-expanded={nameHelp} onClick={() => setNameHelp(value => !value)}><img src={infoIcon} alt="" /></Button></div>
-                  {nameHelp && <p className="mis-name-help">This name is shown as the ONEchat label in this local demo.</p>}
-                  <div className="mis-name-input"><Input label="Custom Name" aria-labelledby="mis-name-heading" ref={nameRef} id="mis-custom-name" value={draft.customName} maxLength={40} aria-invalid={Boolean(error)} aria-describedby={error ? 'mis-name-error' : undefined} onChange={event => update('customName', event.target.value)} /></div>
-                  {error && <p id="mis-name-error" className="mis-error">{error}</p>}
-                </div>
-                {features.map(feature => <div className="mis-feature" key={feature.key}><div><h3 id={`mis-feature-${feature.key}`}>{feature.title}</h3><p>{feature.description}</p></div><FeatureSwitch id={`mis-feature-${feature.key}`} checked={draft[feature.key]} onChange={() => update(feature.key, !draft[feature.key])} /></div>)}
-              </div>
-              <div className="mis-form-footer"><Button className="mis-reset" onClick={reset}>Reset</Button><div className="mis-save-group"><p role="status" aria-live="polite">{status}</p><Button variant="default" type="submit">Save</Button></div></div>
-            </form> : <div className="mis-placeholder"><h3>{tab}</h3><p>This section is a local prototype placeholder. Model and collaboration settings are not connected to a live service.</p></div>}
-          </div>
-        </> : section === 'branding' ? <BrandingSettings /> : <div className="mis-placeholder"><h2>{selected?.label || 'nebulaONE'}</h2><p>This instance settings section is a local prototype placeholder. No live organisation settings are changed here.</p><Button variant="outline" onClick={() => setSection('onechat')}>Back to ONEchat settings</Button></div>}
+  return <div className="mis-card">
+    <nav className="mis-side-nav" aria-label="Instance settings sections">
+      <div className="mis-side-nav-items">
+        {instanceSettingsNavGroups.map(group => <div className="mis-side-nav-group" key={group.label}>
+          <h2 className="mis-side-nav-heading">{group.label}</h2>
+          <div className="mis-side-nav-group-items">{group.items.map(item => <Button key={item.id} className="mis-side-nav-item" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setStatus(''); }}>
+          {item.id === 'models' ? <ModelIcon /> : <span className="mis-nav-icon"><img src={item.icon!} alt="" /></span>}
+          <span>{item.label}</span>
+          </Button>)}</div>
+        </div>)}
       </div>
+      <div className="mis-side-nav-brand">
+        <Button className="mis-side-nav-item" aria-current={section === 'nebulaone' ? 'page' : undefined} onClick={() => { setSection('nebulaone'); setStatus(''); }}><span className="mis-nebula-icon"><img src={nebula} alt="" /><img src={nebulaDot} alt="" /></span><span>nebulaONE</span></Button>
+      </div>
+    </nav>
+    <div className="mis-content">
+      {section === 'onechat' ? <>
+        <h2>ONEchat</h2>
+        <div className="mis-tabs" role="tablist" aria-label="ONEchat settings">
+          {tabs.map((name, index) => <Button key={name} id={`mis-tab-${index}`} role="tab" aria-controls="mis-tab-panel" aria-selected={tab === name} tabIndex={tab === name ? 0 : -1} onClick={() => setTab(name)} onKeyDown={event => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            setTab(tabs[next]);
+            document.getElementById(`mis-tab-${next}`)?.focus();
+          }}>{name}</Button>)}
+        </div>
+        <div id="mis-tab-panel" role="tabpanel" aria-labelledby={`mis-tab-${tabs.indexOf(tab)}`} className="mis-tab-panel">
+          {tab === 'General Setting' ? <form className="mis-form" onSubmit={save} noValidate>
+            <div className="mis-form-fields">
+              <div className="mis-feature mis-feature-intro"><div><h3 id="mis-feature-onechat">ONEchat</h3><p>A streamlined interface that becomes the landing page for all users. ONEchat includes file handling, image generation, and web search capabilities, plus access to AI models you select.</p></div><FeatureSwitch id="mis-feature-onechat" checked={draft.onechat} onChange={() => update('onechat', !draft.onechat)} /></div>
+              <div className="mis-name-group">
+                <div className="mis-name-heading"><label id="mis-name-heading" htmlFor="mis-custom-name">Customize ONEchat Name</label><Button size="icon" aria-label="About custom name" aria-expanded={nameHelp} onClick={() => setNameHelp(value => !value)}><img src={infoIcon} alt="" /></Button></div>
+                {nameHelp && <p className="mis-name-help">This name is shown as the ONEchat label in this local demo.</p>}
+                <div className="mis-name-input"><Input label="Custom Name" aria-labelledby="mis-name-heading" ref={nameRef} id="mis-custom-name" value={draft.customName} maxLength={40} aria-invalid={Boolean(error)} aria-describedby={error ? 'mis-name-error' : undefined} onChange={event => update('customName', event.target.value)} /></div>
+                {error && <p id="mis-name-error" className="mis-error">{error}</p>}
+              </div>
+              {features.map(feature => <div className="mis-feature" key={feature.key}><div><h3 id={`mis-feature-${feature.key}`}>{feature.title}</h3><p>{feature.description}</p></div><FeatureSwitch id={`mis-feature-${feature.key}`} checked={draft[feature.key]} onChange={() => update(feature.key, !draft[feature.key])} /></div>)}
+            </div>
+            <div className="mis-form-footer"><Button className="mis-reset" onClick={reset}>Reset</Button><div className="mis-save-group"><p role="status" aria-live="polite">{status}</p><Button variant="default" type="submit">Save</Button></div></div>
+          </form> : <div className="mis-placeholder"><h3>{tab}</h3><p>This section is a local prototype placeholder. Model and collaboration settings are not connected to a live service.</p></div>}
+        </div>
+      </> : section === 'branding' ? <BrandingSettings /> : <div className="mis-placeholder"><h2>{selected?.label || 'nebulaONE'}</h2><p>This instance settings section is a local prototype placeholder. No live organisation settings are changed here.</p><Button variant="outline" onClick={() => setSection('onechat')}>Back to ONEchat settings</Button></div>}
     </div>
   </div>;
 }
