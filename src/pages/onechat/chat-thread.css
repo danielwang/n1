@@ -240,6 +240,15 @@
 
 @media (max-width: 767px) {
   .onechat.oc-thread-page { --oc-thread-gutter: var(--spacing-md); }
+  .onechat .oc-toolbar.oc-chat-toolbar {
+    align-items: center;
+    height: auto;
+    min-height: 56px;
+    padding: 6px 17px 6px var(--spacing-md);
+  }
+  .oc-chat-toolbar .oc-mobile-menu { margin-inline-start: -10px; }
+  .oc-chat-toolbar .oc-mobile-menu > svg { display: none; }
+  .oc-chat-toolbar .oc-mobile-menu > .oc-mobile-menu-icon { display: block; }
   .oc-transcript { padding-block: var(--spacing-md); }
   .oc-thread-dock { padding-bottom: calc(var(--touch-target) + env(safe-area-inset-bottom, 0px)); }
   .oc-thread-page .oc-help { bottom: env(safe-area-inset-bottom, 0px); }
@@ -297,8 +306,11 @@
   box-shadow: none;
 }
 
-.oc-collaborative-thread .oc-toolbar-controls .ui-button:is(.oc-chat-new, .oc-collaborative-invite, .oc-chat-options):focus-visible::after,
-.oc-invite-anchor[data-spotlight] .oc-collaborative-invite::after {
+.oc-invite-anchor[data-spotlight] .oc-collaborative-invite:enabled {
+  --icon-button-fill: var(--icon-button-selected);
+}
+
+.oc-collaborative-thread .oc-toolbar-controls .ui-button:is(.oc-chat-new, .oc-collaborative-invite, .oc-chat-options):focus-visible::after {
   content: '';
   position: absolute;
   top: 50%;

@@ -4,7 +4,7 @@ import { collaborationTurns, getDemoResponses, sampleTurn, type ChatTurn } from 
 export const historyStorageKey = 'n1.chat-history.v1';
 export const historyChangeEvent = 'onechat:history-change';
 
-type HistoryChange = { title?: string; archived?: boolean; deleted?: boolean };
+type HistoryChange = { title?: string; archived?: boolean; deleted?: boolean; activitySeen?: boolean };
 
 export function readHistoryChanges(): Record<string, HistoryChange> {
   try {
@@ -14,7 +14,8 @@ export function readHistoryChanges(): Record<string, HistoryChange> {
       change && typeof change === 'object' &&
       (change.title === undefined || typeof change.title === 'string') &&
       (change.archived === undefined || typeof change.archived === 'boolean') &&
-      (change.deleted === undefined || typeof change.deleted === 'boolean')
+      (change.deleted === undefined || typeof change.deleted === 'boolean') &&
+      (change.activitySeen === undefined || typeof change.activitySeen === 'boolean')
     )));
   } catch {
     return {};

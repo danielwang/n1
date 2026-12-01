@@ -12,6 +12,7 @@ import { useBranding } from '../../branding';
 import accountPanelTail from '../../assets/onechat/account-panel/bottom-left.svg';
 import accountPanelRed from '../../assets/onechat/account-panel/red-blur.svg';
 import accountPanelCyan from '../../assets/onechat/account-panel/cyan-blur.svg';
+import compactBudget from '../../assets/onechat/artifact-open/budget-compact.svg';
 import { managementItems, managementChevron } from '../management/data';
 import { conversations, type Conversation } from './data';
 import { chatSharingChangeEvent, chatSharingPrefix, readChatWorkspace, readSharedChatHistory } from './collaboration-data';
@@ -115,7 +116,8 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
     if (lastActivity >= today.getTime()) group = 'Today';
     else if (lastActivity >= weekStart.getTime()) group = 'Previous 7 days';
     else if (lastActivity > 0) group = 'Older';
-    return [{ id, title, conversation, shared, group, lastActivity }];
+    const activity = !archived && !change?.activitySeen && selectedId !== id ? conversation?.activity : undefined;
+    return [{ id, title, conversation, shared, group, lastActivity, activity }];
   }).sort((first, second) => second.lastActivity - first.lastActivity);
   const groups = historyGroups.map(group => ({
     group,
@@ -251,7 +253,12 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
               const remaining = (chat.shared?.participants.length ?? 0) - 2;
               return <li key={chat.id} className="oc-history-row">
                 <Button className={`oc-history-item${chat.shared ? ' oc-shared-history-item' : ''}`} title={chat.title} aria-current={selectedId === chat.id ? 'true' : undefined}
+                  data-unread={chat.activity ? true : undefined} aria-description={chat.activity}
                   onClick={() => {
+                    if (chat.activity) {
+                      try { saveHistoryChange(chat.id, { activitySeen: true }); }
+                      catch { setHistoryChanges(changes => ({ ...changes, [chat.id]: { ...changes[chat.id], activitySeen: true } })); }
+                    }
                     if (!chat.shared) { if (chat.conversation) onSelect({ ...chat.conversation, title: chat.title }); return; }
                     if (mobile) onClose();
                     if (selectedId !== chat.id) window.location.hash = chat.id === workspaceChatId ? workspaceChatHash : `/onechat/chat/${encodeURIComponent(chat.id)}`;
@@ -350,11 +357,12 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
   </>;
 }
 
-export function BudgetIndicator() {
-  return <div className="oc-budget" role="meter" aria-label="Budget indicator" aria-valuemin={0} aria-valuemax={100} aria-valuenow={68} title="Budget indicator: 68% (demo)">
+export function BudgetIndicator({ compactOnMobile = false }: { compactOnMobile?: boolean }) {
+  return <div className={`oc-budget${compactOnMobile ? ' oc-budget-responsive' : ''}`} role="meter" aria-label="Budget indicator" aria-valuemin={0} aria-valuemax={100} aria-valuenow={68} title="Budget indicator: 68%">
     <Asset src={assets.budgetTrack} className="oc-budget-track" />
     <Asset src={assets.budgetProgress} className="oc-budget-progress" />
     <span>68%</span>
+    {compactOnMobile && <Asset src={compactBudget} className="oc-budget-compact" />}
   </div>;
 }
 

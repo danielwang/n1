@@ -28,6 +28,7 @@ import helpDot from '../../assets/onechat/collaboration/help-dot.svg';
 import artifactsIcon from '../../assets/onechat/collaboration/artifacts.svg';
 import artifactChevron from '../../assets/onechat/artifact-open/chevron-right.svg';
 import workspaceDots from '../../assets/onechat/collaboration/workspace-dots.svg';
+import hamburgerMenuIcon from '../../assets/courses/hamburger-menu.svg';
 import './chat-thread.css';
 
 const workspaceArtifactIds = ['interactive-demo', 'ai-trends', 'energy'];
@@ -243,9 +244,12 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
 
   const newChatButton = <Button size="icon" className="oc-chat-new" aria-label="New chat" title="New chat" onClick={reset}><Asset src={assets.toolbarNew} /></Button>;
   const toolbar = (
-  <header className="oc-toolbar">
+  <header className={`oc-toolbar${workspace ? '' : ' oc-chat-toolbar'}`}>
     <div className="oc-toolbar-controls">
-      <Button size="icon" className="oc-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></Button>
+      <Button size="icon" className="oc-mobile-menu" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
+        <Menu size={22} />
+        {!workspace && <Asset src={hamburgerMenuIcon} className="oc-mobile-menu-icon" />}
+      </Button>
       {collapsed && <Button size="icon" className="oc-desktop-menu" aria-label="Expand navigation" onClick={() => setCollapsed(false)}><Menu size={22} /></Button>}
       {canShare && newChatButton}
       {canShare ? <Popover open={showSpotlight}>
@@ -297,7 +301,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
       </Button>}
     </div>
     <div className="oc-toolbar-end">
-      {!workspace && <Button size="icon" className={`nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}>
+      {!workspace && <Button size="icon" className={`oc-notifications-trigger nf-toolbar-trigger nf-compact-trigger ${collapsed ? 'nf-collapsed-trigger' : ''}`} aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}>
         <Bell size={20} />{notifications.unreadCount > 0 && <span className="nf-trigger-count">{notifications.unreadCount}</span>}
       </Button>}
       {workspace && <DropdownMenu modal={false} open={artifactsOpen} onOpenChange={setArtifactsOpen}>
@@ -335,7 +339,7 @@ export function OneChatPage({ showSample = false, showWorkspace = false, linkedC
           })}
         </DropdownMenuContent>
       </DropdownMenu>}
-      <BudgetIndicator />
+      <BudgetIndicator compactOnMobile={!workspace} />
     </div>
   </header>
   );
