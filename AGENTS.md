@@ -6,12 +6,21 @@
 
 The assumed product journey is: capture an idea, review its audience and validation signal, run or draft an experiment, and use the resulting evidence to decide what to build next. If a product requirement is incomplete, state the assumption in the relevant documentation or final handoff.
 
+
+## Product knowledge and design standards
+
+- Read `PRODUCT.md` before designing, implementing or modifying any product feature.
+- Use `PRODUCT.md` to understand the product domain, personas, terminology, feature relationships and business context.
+- Do not invent product features, business rules, permissions or technical capabilities.
+- If product documentation conflicts with the existing implementation, identify the conflict before making changes.
+
+
 ## UI Design
  
 Read `DESIGN.repository.md` before making UI changes. Which design to follow depends on the story:
  
-- If the story has a Figma design, Figma decides what to build: layout, content and which components to use. `DESIGN.repository.md` is supporting guidance for anything Figma doesn't cover.
-- If the story has no Figma design, `design.md` is the main design reference.
+- If the task has a Figma design, Figma decides what to build: layout, content and which components to use. `DESIGN.repository.md` is supporting guidance for anything Figma doesn't cover.
+- If the task has no Figma design, `design.md` is the main design reference.
 - Follow its design principles, component selection and interaction patterns.
 - Reuse existing components and supported variants.
 - Treat the application theme and component library as the source of truth for implementation. Where Figma's values differ from the theme, use the theme and report the difference.
@@ -63,6 +72,7 @@ Read `DESIGN.repository.md` before making UI changes. Which design to follow dep
 ## Working practices
 
 - Inspect relevant files before editing.
+- Whenever you create a new UI component in code, document it on the UI Library page in the same change. Use the actual component in a working example and show its relevant variants and interaction states.
 - Keep changes focused on the requested task.
 - Do not rewrite unrelated code or remove existing behavior without a clear reason.
 - Do not add unnecessary abstractions or dependencies.

@@ -1,0 +1,20 @@
+.ui-split-button { display: inline-flex; }
+.ui-split-button > [data-slot="button"]:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.ui-split-button > [data-slot="button"]:last-child {
+  min-inline-size: var(--touch-target);
+  padding-inline: 0;
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.ui-split-button > [aria-expanded="true"] { background-color: var(--icon-button-selected); }
+.ui-split-button > [aria-expanded="true"] > svg { rotate: 180deg; }
+.ui-split-button-menu .ui-popover-surface {
+  display: grid;
+  padding: var(--spacing-3xs);
+}
+.ui-split-button-menu [data-slot="button"] { justify-content: flex-start; text-align: start; }
+.ui-split-button-menu [data-destructive] { color: var(--color-error); }

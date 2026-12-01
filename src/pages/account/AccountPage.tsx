@@ -10,6 +10,7 @@ import { SidebarContent } from '../onechat/ChatShell';
 import { useAgentNavigation } from '../onechat/AgentNavigationState';
 import type { ChatAgent } from '../onechat/agent-data';
 import type { Conversation } from '../onechat/data';
+import { MemoryPage } from './MemoryPage';
 import userIcon from '../../assets/account/user.svg';
 import shieldIcon from '../../assets/account/shield.svg';
 import memoryIcon from '../../assets/account/memory.svg';
@@ -69,19 +70,19 @@ function SkillEditor({ skill, onSave, onClose }: { skill?: Skill; onSave: (name:
   </Dialog>;
 }
 
-export function AccountPage() {
+export function AccountPage({ memory = false }: { memory?: boolean }) {
   const notifications = useNotifications();
   const navigation = useAgentNavigation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [section, setSection] = useState<SectionId>('skills');
+  const [selectedSection, setSelectedSection] = useState<Exclude<SectionId, 'memory'>>('skills');
+  const section = memory ? 'memory' : selectedSection;
   const [skills, setSkills] = useState<Skill[]>([]);
   const [editor, setEditor] = useState<{ skill?: Skill } | null>(null);
   const [info, setInfo] = useState<{ title: string; message: string } | null>(null);
   const [status, setStatus] = useState('');
   useEffect(() => {
     const previous = document.title;
-    document.title = 'My Skills · Aqua University';
     return () => { document.title = previous; };
   }, []);
   useEffect(() => { document.title = `${section === 'skills' ? 'My Skills' : sections.find(item => item.id === section)?.label} · Aqua University`; }, [section]);
@@ -91,6 +92,15 @@ export function AccountPage() {
   const openAgent = (agent: ChatAgent) => { navigation.setAgent(agent); window.location.hash = '/onechat/agent'; };
   const sidebarProps = { onNewChat: newChat, onSelect: openConversation, onInfo: setInfo, onSelectAgent: openAgent, onNotifications: notifications.open, unreadCount: notifications.unreadCount, notificationsOpen: notifications.isOpen };
   const currentSection = sections.find(item => item.id === section)!;
+  const selectSection = (id: SectionId) => {
+    setStatus('');
+    if (id === 'memory') {
+      if (!memory) window.location.hash = '/onechat/account/memory';
+      return;
+    }
+    setSelectedSection(id);
+    if (memory) window.location.hash = '/onechat/account';
+  };
   const saveSkill = (name: string, instructions: string) => {
     if (editor?.skill) setSkills(items => items.map(item => item.id === editor.skill?.id ? { ...item, name, instructions } : item));
     else setSkills(items => [...items, { id: crypto.randomUUID(), name, instructions }]);
@@ -101,31 +111,32 @@ export function AccountPage() {
   return <div className={`onechat account-page ${collapsed ? 'oc-is-collapsed' : ''}`}>
     <a className="oc-skip-link" href="#ua-main" onClick={event => { event.preventDefault(); document.getElementById('ua-main')?.focus(); }}>Skip to account</a>
     <aside className="oc-sidebar" aria-label="Chat sidebar"><SidebarContent {...sidebarProps} collapsed={collapsed} onClose={() => setCollapsed(value => !value)} /></aside>
-    <main className="oc-main ua-main" id="ua-main" tabIndex={-1}>
+    <main className={memory ? 'oc-main ua-main ua-memory-main' : 'oc-main ua-main'} id="ua-main" tabIndex={-1}>
       <div className="ua-responsive-toolbar">
         <Button className="oc-mobile-menu" size="icon" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={22} /></Button>
         {collapsed && <Button className="oc-desktop-menu" size="icon" aria-label="Expand navigation" onClick={() => setCollapsed(false)}><Menu size={22} /></Button>}
         <Button size="icon" className="nf-compact-trigger" aria-label={`Notifications, ${notifications.unreadCount} unread`} aria-haspopup="dialog" aria-expanded={notifications.isOpen} onClick={notifications.open}><Bell size={20} /></Button>
       </div>
+      {memory && <h1 className="ua-memory-title">Account</h1>}
       <div className="ua-card">
         <nav className="ua-sections" aria-label="Account sections">
           {sectionGroups.map(group => <div className="ua-section-group" key={group.label}>
             <h2 className="ua-section-heading">{group.label}</h2>
-            <div className="ua-section-items">{group.items.map(item => <Button key={item.id} className="ua-section-button" aria-current={section === item.id ? 'page' : undefined} onClick={() => { setSection(item.id); setStatus(''); }}><img src={item.icon} alt="" width="20" height="20" /><span>{item.label}</span></Button>)}</div>
+            <div className="ua-section-items">{group.items.map(item => <Button key={item.id} className="ua-section-button" aria-current={section === item.id ? 'page' : undefined} onClick={() => selectSection(item.id)}><img src={item.icon} alt="" width="20" height="20" /><span>{item.label}</span></Button>)}</div>
           </div>)}
         </nav>
-        <section className="ua-content" aria-labelledby="ua-heading">
-          <header className="ua-heading">
+        <section className="ua-content" aria-labelledby={memory ? 'memory-heading' : 'ua-heading'}>
+          {!memory && <header className="ua-heading">
             <h1 id="ua-heading">{section === 'skills' ? 'My Skills' : currentSection.label}</h1>
             {section === 'skills' && <p>Personal AI skills empower you to build custom AI-driven behaviors tailored to your workflow. Define how the AI responds and what tasks it automates.</p>}
-          </header>
+          </header>}
           {section === 'skills' ? skills.length ? <div className="ua-skill-list" aria-label="My skills">{skills.map(skill => <article className="ua-skill-card" key={skill.id}>
             <h2>{skill.name}</h2><p>{skill.instructions}</p><div><Button variant="outline" onClick={() => setEditor({ skill })}>Edit</Button><Button variant="outline" onClick={() => { setSkills(items => items.filter(item => item.id !== skill.id)); setStatus(`${skill.name} removed from this page session.`); }}>Remove</Button></div>
           </article>)}<Button variant="default" onClick={() => setEditor({})}>Create a skill</Button></div> : <div className="ua-empty">
             <img src={emptySkills} alt="" width="150" height="146" />
             <p>Get started by creating your first skill to fit your needs and bring your ideas to life.</p>
             <Button variant="default" onClick={() => setEditor({})}>Create a skill</Button>
-          </div> : <div className="ua-placeholder"><h2>{currentSection.label} preview</h2><p>This account section is not included in the local prototype. No account service is connected.</p></div>}
+          </div> : section === 'memory' ? <MemoryPage /> : <div className="ua-placeholder"><h2>{currentSection.label} preview</h2><p>This account section is not included in the local prototype. No account service is connected.</p></div>}
         </section>
       </div>
     </main>

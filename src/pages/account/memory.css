@@ -1,0 +1,61 @@
+.ua-memory-title {
+  width: min(1200px, 100%);
+  margin: 0 auto var(--spacing-lg);
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 700;
+}
+@media (min-width: 1024px) {
+  .ua-memory-main { padding-inline: var(--spacing-xl); padding-bottom: var(--spacing-lg); }
+  .ua-memory-main .ua-card { min-height: calc(100dvh - 108px); }
+}
+
+.memory-page { display: grid; gap: var(--spacing-lg); }
+.memory-top, .memory-generation, .memory-summary, .memory-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  min-width: 0;
+}
+.memory-top { flex-wrap: wrap; gap: var(--spacing-xs); }
+.memory-top .ua-heading { flex: 1 1 330px; }
+.memory-top h2 { margin: 0; font-size: 20px; line-height: 30px; }
+.memory-generation { min-height: 55px; }
+.memory-page h3 { margin: 0; font-size: 14px; line-height: 21px; }
+.memory-generation p, .memory-empty { margin: var(--spacing-xs) 0 0; color: var(--color-text-muted); }
+.memory-heading { display: flex; align-items: center; }
+.memory-heading [data-slot="button"] { margin-block: calc((21px - var(--touch-target)) / 2); }
+.ui-popover.memory-help-popover { max-inline-size: clamp(0px, var(--radix-popover-content-available-width), 320px); }
+.memory-summary { margin-top: var(--spacing-sm); }
+.memory-summary p { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.memory-list { margin: 0; padding: 0; list-style: none; }
+.memory-row { min-height: 54px; padding-block: var(--spacing-3xs); border-bottom: 1px solid var(--color-border); }
+[aria-labelledby="memory-context"] .memory-row { min-height: 56px; }
+.memory-row-detail {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.memory-row-meta { display: flex; align-items: center; flex: none; }
+.memory-row-meta time { color: var(--color-text-muted); font-size: 13px; }
+.memory-row-meta [data-slot="chip"] { max-inline-size: 140px; }
+.memory-edit label { display: block; margin-bottom: var(--spacing-2xs); font-weight: 600; }
+.memory-edit textarea { display: block; resize: vertical; }
+@media (hover: hover) and (pointer: fine) {
+  .memory-row:not(:hover):not(:focus-within) .memory-row-remove { opacity: 0; pointer-events: none; }
+}
+@media (max-width: 599px) {
+  .memory-row { display: grid; gap: 0; padding-top: var(--spacing-xs); }
+  .memory-row-detail { min-height: var(--touch-target); }
+  .memory-row-meta { justify-content: flex-end; }
+  .memory-summary { gap: var(--spacing-xs); }
+}

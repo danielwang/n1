@@ -4,6 +4,7 @@ import { Textarea } from '../../components/ui/textarea';
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Check, Menu } from '../../components/ui/solar-icons';
 import { Button, buttonVariants } from '../../components/ui/button';
+import { SplitButton } from '../../components/ui/split-button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Dialog } from '../../components/ui/dialog';
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
@@ -125,6 +126,7 @@ export function UiLibraryPage() {
   const [radioChoice, setRadioChoice] = useState<'standard' | 'compact'>('standard');
   const [switchOn, setSwitchOn] = useState(true);
   const [sampleTab, setSampleTab] = useState<'Overview' | 'Activity' | 'Settings'>('Overview');
+  const [splitButtonAction, setSplitButtonAction] = useState('');
   const [view, setView] = useState<'Preview' | 'Code' | 'Details' | 'Unavailable'>('Preview');
   const [toastVisible, setToastVisible] = useState(false);
   const [dismissedMessages, setDismissedMessages] = useState<string[]>([]);
@@ -189,6 +191,13 @@ export function UiLibraryPage() {
             <div className="ul-button-matrix-row"><span className="ul-component-label">Icon · 44px</span><Button variant="default" size="icon" aria-label="Add item"><SolarIcons.Plus size={20} /></Button><Button variant="outline" size="icon" aria-label="Search"><SolarIcons.Search size={20} /></Button><Button variant="ghost" size="icon" aria-label="More options"><SolarIcons.MoreHorizontal size={20} /></Button></div>
             <div className="ul-button-matrix-row"><span className="ul-component-label">Disabled</span><Button variant="default" disabled>Primary</Button><Button variant="outline" disabled>Outline</Button><Button variant="ghost" disabled>Ghost</Button></div>
           </div><p className="ul-component-note">Compact sizes retain an expanded 44px touch target.</p></div></div>
+          <div className="ul-subsection"><h3>Split button</h3><div className="ul-subsection-content">
+            <SplitButton label="Export Data" onClick={() => setSplitButtonAction('Export Data')} menuLabel="Memory actions" triggerLabel="More memory actions" actions={[
+              { label: 'Import memory', onSelect: () => setSplitButtonAction('Import memory') },
+              { label: 'Clear all memory', destructive: true, onSelect: () => setSplitButtonAction('Clear all memory') },
+            ]} />
+            <p className="ul-component-note" role="status">{splitButtonAction ? `Selected ${splitButtonAction}` : 'Run the primary action or open the menu for related actions.'}</p>
+          </div></div>
           <div className="ul-subsection"><h3>Tabs</h3><div className="ul-subsection-content"><Tabs className="ul-example-tabs-root" value={sampleTab} onValueChange={value => setSampleTab(value as typeof sampleTab)}>
             <TabsList className="ul-example-tabs" aria-label="Example content">{(['Overview', 'Activity', 'Settings'] as const).map(tab => <TabsTrigger key={tab} value={tab} className={buttonVariants()}>{tab}</TabsTrigger>)}</TabsList>
             {(['Overview', 'Activity', 'Settings'] as const).map(tab => <TabsContent key={tab} value={tab} className="ul-example-tab-panel"><p>{tab} panel content</p></TabsContent>)}

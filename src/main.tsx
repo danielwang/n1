@@ -77,6 +77,7 @@ function Root() {
   if (!hash || hash === '#' || hash === '#/' || hash === '#/login' || hash === '#/login/') return <LoginPage />;
   if (hash === '#/connecting' || hash === '#/connecting/') return <ConnectingPage />;
   if (hash === '#/onechat/account' || hash === '#/onechat/account/') return <AccountPage />;
+  if (hash === '#/onechat/account/memory' || hash === '#/onechat/account/memory/') return <AccountPage memory />;
   if (hash === '#/onechat/ui-library' || hash === '#/onechat/ui-library/') return <UiLibraryPage />;
   if (hash === '#/onechat/management' || hash.startsWith('#/onechat/management/')) return <ManagementPage />;
   if (hash === '#/onechat/courses' || hash === '#/onechat/courses/') return <CoursesPage />;
