@@ -11,7 +11,7 @@ The assumed product journey is: capture an idea, review its audience and validat
 Read `DESIGN.repository.md` before making UI changes. Which design to follow depends on the story:
  
 - If the story has a Figma design, Figma decides what to build: layout, content and which components to use. `DESIGN.repository.md` is supporting guidance for anything Figma doesn't cover.
-- If the story has no Figma design, `DESIGN.repository.md` is the main design reference.
+- If the story has no Figma design, `design.md` is the main design reference.
 - Follow its design principles, component selection and interaction patterns.
 - Reuse existing components and supported variants.
 - Treat the application theme and component library as the source of truth for implementation. Where Figma's values differ from the theme, use the theme and report the difference.

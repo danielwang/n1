@@ -306,7 +306,7 @@ Interactive controls must provide at least `{components.primitive.touch-target}`
 
 # Illustrations
 
-Create simple, meaningful illustrations based on the user's task, screen context, and intended message. Use [unDraw](https://undraw.co/illustrations) as a visual reference, favouring clean vector graphics, minimal details, and clear visual metaphors. Use colours from the visualization palette above (`{colors.primitive.viz-astronaut-blue}` through `{colors.primitive.viz-rose-madder}`), choosing a small, purposeful subset to keep illustrations consistent with the brand. Avoid generic imagery, unnecessary decorative elements, and visual clutter. Every illustration should enhance understanding and complement the user experience rather than serve as decoration.
+Create simple, meaningful illustrations based on the user's task, screen context, and intended message. Use [unDraw](https://undraw.co/illustrations). Use colours from the visualization palette above (`{colors.primitive.viz-astronaut-blue}` through `{colors.primitive.viz-rose-madder}`), choosing a small, purposeful subset to keep illustrations consistent with the brand. Avoid generic imagery, unnecessary decorative elements, and visual clutter. Every illustration should enhance understanding and complement the user experience rather than serve as decoration.
 
 # Buttons
 
