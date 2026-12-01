@@ -9,6 +9,36 @@
 .mg-nav-item > .oc-asset.mg-foundry { width: 22px; height: 22px; margin: 1px; }
 .mg-nav-item > span { min-width: 0; flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-nav-item[aria-current="page"] { background: var(--oc-selection); font-weight: 600; }
+.mg-nav-branch > .mg-nav-item:is([aria-expanded="true"], [data-active]) {
+  background: var(--oc-selection);
+  font-weight: 600;
+}
+.mg-nav-children {
+  --mg-nav-child-indent: calc(var(--spacing-xl) + var(--spacing-xs));
+  --mg-nav-track-width: 17px;
+  margin: var(--spacing-3xs) 0 0;
+  padding: 0 0 0 var(--mg-nav-child-indent);
+  list-style: none;
+}
+.mg-nav-children > li { position: relative; }
+.mg-nav-child { color: inherit; text-decoration: none; }
+.mg-nav-child[aria-current="page"] { background: var(--oc-selection); }
+.mg-nav-track,
+.mg-nav-children > li:last-child::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 100%;
+  pointer-events: none;
+}
+.mg-nav-children > li:last-child::before {
+  content: '';
+  box-sizing: border-box;
+  width: var(--mg-nav-track-width);
+  height: 50%;
+  border-inline-start: 1px solid var(--color-text-muted);
+  border-block-end: 1px solid var(--color-text-muted);
+  border-end-start-radius: var(--spacing-lg);
+}
 .mg-chevron { width: 16px; height: 16px; object-fit: contain; }
 .mg-count { margin-left: auto; min-width: 24px; height: 24px; padding: 1px 5px; border-radius: 6px; background: #e88310; color: #212b36; font-size: 14px; line-height: 22px; text-align: center; }
 .management-page.oc-is-collapsed .mg-nav-group h2, .management-page.oc-is-collapsed .mg-nav-item .mg-count, .management-page.oc-is-collapsed .mg-nav-item .mg-chevron { display: none; }
@@ -17,10 +47,12 @@
 .mg-main { grid-column: 2; min-width: 0; overflow-y: auto; outline: 0; background: #f9fafb; }
 .mg-dashboard { width: min(1054px, calc(100% - 64px)); margin: 34px auto 56px; }
 .mg-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
-.mg-tabs { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 678px; max-width: 100%; min-height: 43px; margin: 0; padding: 3px 4px; border: 1px solid #c4cdd5; border-radius: 8px; background: #fff; overflow-x: auto; }
+.mg-tabs { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 678px; min-width: 0; max-width: 100%; min-height: 43px; margin: 0; padding: 3px 4px; border: 1px solid #c4cdd5; border-radius: 8px; background: #fff; }
 .mg-tabs .ui-button { min-height: 36px; height: 36px; padding: 0 8px; gap: 8px; color: #637381; white-space: nowrap; font-size: 14px; line-height: 22px; font-weight: 600; }
 .mg-tabs .ui-button img { display: block; flex: none; }
 .mg-tabs [aria-selected="true"] { background: #dfe2e8; color: #161c24; font-weight: 600; }
+.mg-tabs[data-compact] .ui-button { flex: 1 0 var(--touch-target); min-height: var(--touch-target); padding-inline: 0; }
+.mg-tabs[data-compact] .ui-button > span { display: none; }
 .mg-toolbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
 .mg-download.ui-button { width: 36px; min-width: 36px; height: 44px; padding: 0; }
 .mg-ask-trigger.ui-button { min-height: 36px; height: 36px; padding: 0 13px; border: 3px solid transparent; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 115deg, #71a9d5, #d4a500, #f55f66, #d4a500, #71a9d5) border-box; color: #161c24; font-size: 14px; font-weight: 700; }
@@ -122,10 +154,10 @@
 @media (max-width: 767px) {
   .mg-mobile-toolbar { padding: 8px 16px; }
   .mg-dashboard { width: calc(100% - 32px); margin-top: 24px; }
-  .mg-toolbar { align-items: flex-start; gap: 8px; }
-  .mg-tabs { flex: 1; min-width: 0; justify-content: flex-start; }
+  .mg-toolbar { align-items: center; flex-wrap: wrap; gap: 8px; }
+  .mg-tabs { flex: 1 1 calc(4 * var(--touch-target) + var(--spacing-md)); justify-content: flex-start; }
   .mg-tabs .ui-button { font-size: 12px; }
-  .mg-toolbar-actions { gap: 0; }
+  .mg-toolbar-actions { gap: 0; margin-inline-start: auto; }
   .mg-ask-column { width: 100vw; }
   .mg-ask-composer { margin: 0 16px 16px; }
   .mg-card { padding: 16px; }

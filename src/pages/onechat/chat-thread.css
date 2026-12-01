@@ -236,19 +236,30 @@
 @media (max-width: 1023px) {
   .onechat.oc-thread-page { --oc-thread-gutter: var(--spacing-lg); }
   .oc-thread-page .oc-toolbar { padding-inline: var(--oc-thread-gutter); }
-}
 
-@media (max-width: 767px) {
-  .onechat.oc-thread-page { --oc-thread-gutter: var(--spacing-md); }
   .onechat .oc-toolbar.oc-chat-toolbar {
     align-items: center;
     height: auto;
     min-height: 56px;
-    padding: 6px 17px 6px var(--spacing-md);
+    padding: var(--spacing-2xs) 17px var(--spacing-2xs) var(--spacing-md);
   }
   .oc-chat-toolbar .oc-mobile-menu { margin-inline-start: -10px; }
   .oc-chat-toolbar .oc-mobile-menu > svg { display: none; }
   .oc-chat-toolbar .oc-mobile-menu > .oc-mobile-menu-icon { display: block; }
+  .oc-chat-toolbar .oc-toolbar-controls { height: var(--touch-target); }
+  .oc-chat-toolbar .oc-toolbar-actions { margin-inline-start: 0; }
+  .oc-chat-toolbar .oc-model-selector {
+    width: auto;
+    height: 36px;
+    min-height: 36px;
+    gap: var(--spacing-2xs);
+    padding-inline: 10px;
+    font-size: inherit;
+  }
+}
+
+@media (max-width: 767px) {
+  .onechat.oc-thread-page { --oc-thread-gutter: var(--spacing-md); }
   .oc-transcript { padding-block: var(--spacing-md); }
   .oc-thread-dock { padding-bottom: calc(var(--touch-target) + env(safe-area-inset-bottom, 0px)); }
   .oc-thread-page .oc-help { bottom: env(safe-area-inset-bottom, 0px); }
@@ -258,6 +269,7 @@
 @media (max-width: 374px) {
   .oc-thread-page .oc-toolbar { min-height: 64px; height: auto; padding: var(--spacing-xs) var(--spacing-sm); align-content: center; }
   .oc-thread-page .oc-model-selector { padding-inline: var(--spacing-xs); }
+  .oc-chat-toolbar .oc-model-selector { gap: var(--spacing-3xs); padding-inline: var(--spacing-xs); }
 }
 
 @media (pointer: coarse) {

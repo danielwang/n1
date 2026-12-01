@@ -8,7 +8,6 @@ body:has(.onechat) { margin: 0; }
 .oc-mode-tabs[data-mode="agents"] > button:last-child { width: 136px; font-weight: 400; }
 .oc-mode-tabs[data-mode="agents"] [aria-selected="true"] { background: rgb(255 255 255 / 20%); }
 .oc-history--agents { max-height: 554px; }
-.oc-history--agents + .oc-account { margin-top: auto; }
 .oc-history--agents > .oc-history-body { overflow: visible; background: transparent; }
 .ac-agent-directory { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .ac-agent-list { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 17.325px 16.773px; background: var(--oc-selection, rgb(255 255 255 / 12%)); border-radius: 12px; scrollbar-width: thin; scrollbar-color: #637381 transparent; }

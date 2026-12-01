@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Bell, Menu, X } from '../../components/ui/solar-icons';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
@@ -6,7 +6,7 @@ import { Dialog } from '../../components/ui/dialog';
 import { useNotifications } from '../../components/notifications/NotificationProvider';
 import { useAgentNavigation } from '../onechat/AgentNavigationState';
 import { SidebarContent, type Info } from '../onechat/ChatShell';
-import { managementItems } from './data';
+import { managementAgentChildren, managementItems } from './data';
 import { InstanceSettingsPage } from './InstanceSettingsPage';
 import { DashboardAskPane } from './DashboardAskPane';
 import overviewIcon from '../../assets/management/dashboard/overview.svg';
@@ -17,9 +17,13 @@ import downloadIcon from '../../assets/management/dashboard/download.svg';
 import askIcon from '../../assets/management/dashboard/ask.svg';
 import './management.css';
 
-const tabs = ['Overview', 'User Insights', 'Conversations Analytics', 'Tokens Consumption'] as const;
-type Tab = (typeof tabs)[number];
-const tabIcons = [overviewIcon, usersIcon, conversationsIcon, tokensIcon] as const;
+const tabs = [
+  { id: 'overview', label: 'Overview', icon: overviewIcon, iconSize: 18 },
+  { id: 'users', label: 'User Insights', icon: usersIcon, iconSize: 20 },
+  { id: 'conversations', label: 'Conversations Analytics', icon: conversationsIcon, iconSize: 20 },
+  { id: 'tokens', label: 'Tokens Consumption', icon: tokensIcon, iconSize: 20 },
+] as const;
+type Tab = (typeof tabs)[number]['id'];
 const metrics = [
   { label: 'Total User Accounts', value: '8,950', change: '+15.6%' },
   { label: 'Monthly Active Users', value: '1,233', change: '+35.2%' },
@@ -35,13 +39,17 @@ export function ManagementPage() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [info, setInfo] = useState<Info | null>(null);
-  const [tab, setTab] = useState<Tab>('Overview');
+  const [tab, setTab] = useState<Tab>('overview');
+  const tabsListRef = useRef<HTMLDivElement>(null);
   const [insightVisible, setInsightVisible] = useState(true);
   const [askOpen, setAskOpen] = useState(false);
   const [askWidth, setAskWidth] = useState(481);
-  const section = window.location.hash.split('/')[3] || 'dashboard';
+  const [, , , section = 'dashboard', subsection] = window.location.hash.split('/');
   const item = managementItems.find(candidate => candidate.id === section);
-  const title = item?.label || 'Dashboard';
+  const agentChild = section === 'agents'
+    ? managementAgentChildren.find(child => child.id === (subsection || 'official'))
+    : undefined;
+  const title = agentChild ? `${agentChild.label} Agents` : item?.label || 'Dashboard';
   const isDashboard = section === 'dashboard' || !item;
 
   function downloadDashboard() {
@@ -65,6 +73,21 @@ export function ManagementPage() {
     document.title = `${title} · Management · Aqua University`;
     return () => { document.title = previous; };
   }, [title]);
+
+  useLayoutEffect(() => {
+    const list = tabsListRef.current;
+    if (!list) return;
+
+    const updateTabLayout = () => {
+      // Measure the full labels each time so they can return when space frees up.
+      list.removeAttribute('data-compact');
+      list.toggleAttribute('data-compact', list.scrollWidth > list.clientWidth);
+    };
+    updateTabLayout();
+    const observer = new ResizeObserver(updateTabLayout);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [isDashboard]);
 
   const sidebarProps = {
     management: true,
@@ -92,16 +115,21 @@ export function ManagementPage() {
         <div className="mg-dashboard">
           <Tabs value={tab} onValueChange={value => setTab(value as Tab)}>
           <div className="mg-toolbar">
-            <TabsList className="mg-tabs" aria-label="Dashboard analytics">
-              {tabs.map((name, index) => <TabsTrigger key={name} value={name} className={buttonVariants()}><img src={tabIcons[index]} alt="" width={index === 0 ? 18 : 20} height={index === 0 ? 18 : 20} />{name}</TabsTrigger>)}
+            <TabsList ref={tabsListRef} className="mg-tabs" aria-label="Dashboard analytics">
+              {tabs.map(({ id, label, icon, iconSize }) => (
+                <TabsTrigger key={id} value={id} className={buttonVariants()} aria-label={label} title={label}>
+                  <img src={icon} alt="" width={iconSize} height={iconSize} />
+                  <span>{label}</span>
+                </TabsTrigger>
+              ))}
             </TabsList>
             <div className="mg-toolbar-actions">
               <Button className="mg-download" size="icon" aria-label="Download sample dashboard metrics" title="Download sample dashboard metrics" onClick={downloadDashboard}><img src={downloadIcon} alt="" width="24" height="24" /></Button>
               {!askOpen && <Button className="mg-ask-trigger" size="medium" aria-label="Ask about your data" aria-expanded={false} aria-controls="mg-ask-panel" onClick={() => setAskOpen(true)}><img src={askIcon} alt="" width="20" height="20" />Ask</Button>}
             </div>
           </div>
-          {tabs.map(panel => <TabsContent key={panel} value={panel} tabIndex={-1}>
-            {panel === tab && (tab === 'Overview' ? <>
+          {tabs.map(({ id, label }) => <TabsContent key={id} value={id} tabIndex={-1}>
+            {id === tab && (id === 'overview' ? <>
               {insightVisible && <section className="mg-card mg-insight" aria-labelledby="mg-insight-title">
                 <div className="mg-card-heading"><h1 id="mg-insight-title">Weekly Insight &amp; Recommendations</h1><Button size="icon" aria-label="Dismiss weekly insight" onClick={() => setInsightVisible(false)}><X size={20} /></Button></div>
                 <p className="mg-subtitle">Example insights · sample data</p><div className="mg-insight-columns">
@@ -114,7 +142,7 @@ export function ManagementPage() {
                 <div className="mg-metrics">{metrics.map(metric => <article className="mg-metric" key={metric.label}><h3>{metric.label}</h3><span className={metric.change.startsWith('−') ? 'mg-trend-down' : 'mg-trend-up'}>{metric.change.startsWith('−') ? '↘' : '↗'} &nbsp;{metric.change}</span><strong>{metric.value}</strong></article>)}</div>
               </section>
               {['User Activity', 'Consumption', 'Model Usage'].map(name => <section className="mg-card mg-chart" key={name}><h2>{name}</h2><p className="mg-subtitle">Analytics preview · sample data</p><div className="mg-chart-placeholder" aria-label={`${name} chart placeholder`}>Chart preview</div></section>)}
-            </> : <section className="mg-card mg-empty-panel"><h1>{tab}</h1><p>This analytics view is a placeholder in the local prototype. No live reporting service is connected.</p></section>)}
+            </> : <section className="mg-card mg-empty-panel"><h1>{label}</h1><p>This analytics view is a placeholder in the local prototype. No live reporting service is connected.</p></section>)}
           </TabsContent>)}
           </Tabs>
         </div>

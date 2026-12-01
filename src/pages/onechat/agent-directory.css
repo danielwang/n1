@@ -1,5 +1,5 @@
 /* Agents Homepage, Figma 13716:21586. Aqua theme inherits ONEdesign tokens. */
-.agent-directory { min-height: 640px; }
+.agent-directory { min-height: 0; }
 .agent-directory, .agent-directory *, .ep-dialog, .ep-dialog * { box-sizing: border-box; }
 .agent-directory :is(button, input, textarea), .ep-dialog :is(button, input, textarea) { font-family: inherit; }
 .agent-directory .ep-main { overflow-y: auto; overflow-x: hidden; }
@@ -74,8 +74,16 @@
   .ep-section-heading > p { flex: 1; min-width: min(300px, 100%); }
   .ep-browse { margin-left: 0; }
 }
+@media (min-width: 1024px) and (max-height: 639px) {
+  .agent-directory > .oc-sidebar .oc-nav-intro {
+    /* Leave room for the history controls and account footer. */
+    max-height: calc(100% - 3 * var(--touch-target) - 2 * var(--spacing-sm));
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .agent-directory > .oc-sidebar .oc-history { min-height: 0; }
+}
 @media (max-width: 1023px) {
-  .agent-directory { min-height: 0; }
   .ep-responsive-toolbar, .agent-directory.oc-is-collapsed .ep-responsive-toolbar { position: static; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 8px 24px; }
   .ep-content { padding: 8px 24px 64px; }
   .ep-hero h1 { font-size: 30px; line-height: 42px; margin-bottom: 24px; }

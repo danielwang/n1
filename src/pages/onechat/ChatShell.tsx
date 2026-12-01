@@ -1,8 +1,8 @@
 import { Input } from '../../components/ui/input';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { UsersGroup, X } from '../../components/ui/solar-icons';
 import { UserAvatar } from '../../components/ui/user-avatar';
-import { Button } from '../../components/ui/button';
+import { Button, buttonVariants } from '../../components/ui/button';
 import { Badge } from '../../components/ui/badge';
 import { Dialog } from '../../components/ui/dialog';
 import { Feedback } from '../../components/ui/feedback';
@@ -13,7 +13,9 @@ import accountPanelTail from '../../assets/onechat/account-panel/bottom-left.svg
 import accountPanelRed from '../../assets/onechat/account-panel/red-blur.svg';
 import accountPanelCyan from '../../assets/onechat/account-panel/cyan-blur.svg';
 import compactBudget from '../../assets/onechat/artifact-open/budget-compact.svg';
-import { managementItems, managementChevron } from '../management/data';
+import agentsBranch from '../../assets/management/agents-branch.svg';
+import chevronDown from '../../assets/management/chevron-down.svg';
+import { managementItems, managementAgentChildren, managementChevron } from '../management/data';
 import { conversations, type Conversation } from './data';
 import { chatSharingChangeEvent, chatSharingPrefix, readChatWorkspace, readSharedChatHistory } from './collaboration-data';
 import { workspaceChatHash, workspaceChatId, workspaceTurns } from './thread-data';
@@ -25,9 +27,41 @@ import './onechat.css';
 import './account-panel.css';
 
 type SidebarMode = 'chats' | 'agents';
+const managementAgentsPath = '#/onechat/management/agents';
 const historyGroups = ['Today', 'Previous 7 days', 'Older'] as const;
 const historyConversations = new Map(conversations.map(chat => [chat.id, chat]));
 export type Info = { title: string; message: string };
+
+function ManagementAgentsItem({ icon, currentPath, collapsed, mobile, onClose }: Pick<SidebarProps, 'collapsed' | 'mobile' | 'onClose'> & { icon: string; currentPath: string }) {
+  const childrenId = useId();
+  const activePath = currentPath.replace(/\/$/, '');
+  const matchingChild = managementAgentChildren.find(child => activePath === `${managementAgentsPath}/${child.id}`);
+  const activeChild = activePath === managementAgentsPath ? managementAgentChildren[0] : matchingChild;
+  const [open, setOpen] = useState(Boolean(activeChild));
+  const expanded = !collapsed && open;
+
+  useEffect(() => {
+    if (activeChild) setOpen(true);
+  }, [activeChild]);
+
+  return <div className="mg-nav-branch">
+    <Button className="oc-nav-item mg-nav-item" title="Agents" aria-controls={childrenId} aria-expanded={expanded}
+      data-active={Boolean(activeChild) || undefined} onClick={() => {
+        if (collapsed) onClose();
+        setOpen(!expanded);
+      }}>
+      <Asset src={icon} /><span>Agents</span>
+      <Asset src={expanded ? chevronDown : managementChevron} className="mg-chevron" />
+    </Button>
+    <ul id={childrenId} className="mg-nav-children" role="list" hidden={!expanded}>
+      {managementAgentChildren.map((child, index) => <li key={child.id}>
+        {index === 0 && <Asset src={agentsBranch} className="mg-nav-track" />}
+        <a className={`oc-nav-item mg-nav-child ${buttonVariants()}`} href={`${managementAgentsPath}/${child.id}`}
+          aria-current={activeChild === child ? 'page' : undefined} onClick={mobile ? onClose : undefined}>{child.label}</a>
+      </li>)}
+    </ul>
+  </div>;
+}
 
 function PrimaryNavigation({ currentPath, mobile, onClose, onNewChat }: Pick<SidebarProps, 'mobile' | 'onClose' | 'onNewChat'> & { currentPath: string }) {
   const navigate = (path: string) => {
@@ -223,7 +257,9 @@ export function SidebarContent({ onNewChat, onSelect, onInfo, onClose, selectedI
     {management ? <nav className="mg-nav" aria-label="Management navigation">
       {(['agents', 'admin'] as const).map(group => <div key={group} className="mg-nav-group">
         <h2>{group === 'agents' ? 'Managing Agents' : 'Admin'}</h2>
-        {managementItems.filter(item => item.group === group).map(item => <Button key={item.id} className="oc-nav-item mg-nav-item" title={item.label} aria-current={currentPath === `#/onechat/management/${item.id}` || (item.id === 'dashboard' && currentPath === '#/onechat/management') ? 'page' : undefined} onClick={() => { window.location.hash = `/onechat/management/${item.id}`; if (mobile) onClose(); }}><Asset src={item.icon} className={item.id === 'foundry-models' ? 'mg-foundry' : ''} /><span>{item.label}</span>{item.id === 'moderation' && <b className="mg-count" aria-label="12 pending">12</b>}{'hasChildren' in item && item.hasChildren && <Asset src={managementChevron} className="mg-chevron" />}</Button>)}
+        {managementItems.filter(item => item.group === group).map(item => item.id === 'agents'
+          ? <ManagementAgentsItem key={item.id} icon={item.icon} currentPath={currentPath} collapsed={collapsed} mobile={mobile} onClose={onClose} />
+          : <Button key={item.id} className="oc-nav-item mg-nav-item" title={item.label} aria-current={currentPath === `#/onechat/management/${item.id}` || (item.id === 'dashboard' && currentPath === '#/onechat/management') ? 'page' : undefined} onClick={() => { window.location.hash = `/onechat/management/${item.id}`; if (mobile) onClose(); }}><Asset src={item.icon} className={item.id === 'foundry-models' ? 'mg-foundry' : ''} /><span>{item.label}</span>{item.id === 'moderation' && <b className="mg-count" aria-label="12 pending">12</b>}{'hasChildren' in item && item.hasChildren && <Asset src={managementChevron} className="mg-chevron" />}</Button>)}
       </div>)}
     </nav> : <PrimaryNavigation currentPath={currentPath} mobile={mobile} onClose={onClose} onNewChat={onNewChat} />}
     </div>

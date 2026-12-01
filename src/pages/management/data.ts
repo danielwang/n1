@@ -15,9 +15,14 @@ import chevron from '../../assets/management/chevron.svg';
 
 export const managementChevron = chevron;
 
+export const managementAgentChildren = [
+  { id: 'official', label: 'Official' },
+  { id: 'personal', label: 'Personal' },
+] as const;
+
 export const managementItems = [
   { id: 'dashboard', label: 'Dashboard', group: 'agents', icon: dashboard },
-  { id: 'agents', label: 'Agents', group: 'agents', icon: agents, hasChildren: true },
+  { id: 'agents', label: 'Agents', group: 'agents', icon: agents },
   { id: 'file-libraries', label: 'File Libraries', group: 'agents', icon: fileLibraries },
   { id: 'connections', label: 'Connections', group: 'agents', icon: connections },
   { id: 'skills', label: 'Skills', group: 'agents', icon: skills },

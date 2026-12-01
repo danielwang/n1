@@ -46,7 +46,7 @@
 .onechat.oc-is-collapsed .oc-nav-item[aria-current="page"] { background: var(--oc-selection); }
 .onechat.oc-is-collapsed .oc-mode-tabs { display: none; }
 .onechat.oc-is-collapsed .oc-history { display: none; }
-.onechat.oc-is-collapsed .oc-account { flex-direction: column-reverse; height: auto; gap: 8px; margin-top: auto; }
+.onechat.oc-is-collapsed .oc-account { flex-direction: column-reverse; height: auto; gap: 8px; }
 .onechat.oc-is-collapsed .oc-account-button { width: 56px; justify-content: center; }
 .onechat.oc-is-collapsed .oc-account-button > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .onechat.oc-is-collapsed .oc-account > .ui-button--size-icon { margin: 0; }
@@ -99,21 +99,12 @@
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: var(--spacing-xs);
-  width: 5px;
-  height: 5px;
+  width: var(--spacing-3xs);
+  height: var(--spacing-3xs);
   border-radius: 50%;
   background: currentColor;
   transform: translateY(-50%);
   pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .oc-history-item[data-unread]::before {
-    animation: oc-history-activity-grow 1200ms ease-in-out infinite alternate;
-  }
-  @keyframes oc-history-activity-grow {
-    from { transform: translateY(-50%) scale(.6); }
-    to { transform: translateY(-50%) scale(1); }
-  }
 }
 @media (forced-colors: active) {
   .oc-history-item[data-unread]::before { background: ButtonText; forced-color-adjust: none; }
@@ -125,7 +116,7 @@
 .oc-history-tabs > button::after { content: ''; position: absolute; inset: -1px 0; }
 .oc-history-tabs > button:nth-child(2) .oc-asset { transform: scaleX(-1); }
 .oc-history-tabs > button:hover { background-color: transparent; text-decoration: underline; }
-.oc-account { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 40px; }
+.oc-account { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 40px; margin-block-start: auto; }
 .oc-account-button { gap: 11px; padding: 0; font-size: 16px; font-weight: 400; }
 .oc-account > .ui-button--size-icon { margin-right: -8px; }
 .oc-main { position: relative; min-width: 0; grid-column: 2; outline: none; overflow: clip; }
@@ -294,20 +285,7 @@
   .oc-desktop-menu, .oc-is-collapsed .oc-desktop-menu { display: none; }
   .oc-toolbar { padding: 24px 24px 0; }
   .oc-toolbar-actions > button { width: 44px; }
-  .oc-welcome { width: min(850px, calc(100% - 48px)); margin-left: 0; }
-  .oc-welcome h1 { left: 0; }
-  .oc-skip-link:focus { left: 16px; }
-  .oc-history-item { min-height: 44px; height: 44px; padding-top: 11px; padding-bottom: 11px; }
-}
-@media (max-width: 767px) {
-  .onechat { height: auto; min-height: 100dvh; }
-  .oc-toolbar { padding: 16px 16px 0; height: 76px; }
-  .oc-toolbar .oc-notifications-trigger.ui-button { display: none; }
-  .oc-toolbar-controls { height: 44px; }
-  .oc-toolbar-actions { margin-left: 0; }
-  .oc-toolbar-actions > button { width: 44px; }
-  .oc-model-selector { width: auto; padding: 0 10px; gap: 6px; }
-  .oc-budget { align-self: center; }
+  .oc-chat-toolbar .oc-notifications-trigger.ui-button { display: none; }
   .oc-budget.oc-budget-responsive { width: 24px; height: 24px; transform: none; }
   .oc-budget-responsive > :not(.oc-budget-compact) { display: none; }
   .oc-budget-responsive > .oc-budget-compact {
@@ -316,6 +294,19 @@
     inset: -3px;
     transform: scale(.8);
   }
+  .oc-welcome { width: min(850px, calc(100% - 48px)); margin-left: 0; }
+  .oc-welcome h1 { left: 0; }
+  .oc-skip-link:focus { left: 16px; }
+  .oc-history-item { min-height: 44px; height: 44px; padding-top: 11px; padding-bottom: 11px; }
+}
+@media (max-width: 767px) {
+  .onechat { height: auto; min-height: 100dvh; }
+  .oc-toolbar { padding: 16px 16px 0; height: 76px; }
+  .oc-toolbar-controls { height: 44px; }
+  .oc-toolbar-actions { margin-left: 0; }
+  .oc-toolbar-actions > button { width: 44px; }
+  .oc-model-selector { width: auto; padding: 0 10px; gap: 6px; }
+  .oc-budget { align-self: center; }
   .oc-welcome { position: relative; left: auto; top: auto; transform: none; width: calc(100% - 32px); margin: 80px auto 64px; }
   .oc-welcome h1 { font-size: clamp(24px, 6.4vw, 32px); line-height: 40px; margin-bottom: 24px; }
   .oc-composer { padding: 3px; }
