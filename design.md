@@ -298,9 +298,43 @@ The spacing scale is based on a small set of repeatable values.
 | `{spacing.3xl}` | 64px | Section separation |
 | `{spacing.4xl}` | 96px | Page-level separation |
 
-Use the smallest token that preserves clear grouping. Related items use smaller gaps; unrelated groups use larger gaps. Align content to a shared grid. The adaptable default grid is 12 columns with 24px gutters and a maximum content width of `{breakpoints.content-max}`.
+Use the smallest token that preserves clear grouping. Use smaller gaps within groups and larger gaps between groups. Page insets separate content from the edge of the main region. Grid gutters separate adjacent columns inside that region.
 
-On mobile, use `{breakpoints.gutter-mobile}` gutters and a single-column flow. At tablet widths, use `{breakpoints.gutter-tablet}` and allow two-column layouts where content remains readable. At desktop widths, use `{breakpoints.gutter-desktop}`, the 12-column grid, and up to `{breakpoints.content-max}` content width. Wide layouts may add whitespace without widening reading measures.
+For portable layouts, use `{breakpoints.gutter-mobile}` for mobile page insets, `{breakpoints.gutter-tablet}` for tablet, and `{breakpoints.gutter-desktop}` for desktop. Start with a single-column flow on mobile. Use two columns on tablet where both remain readable and use the shared grid for wider compositions.
+
+## Page shell and content width
+
+The ONEdesign layout examples pair a flexible main region with either an expanded 280px sidebar with labels or a collapsed 80px icon rail. On small screens, the main region uses the full available width and a menu button opens navigation as an overlay. Give icon-only destinations accessible names. Keep focus in the open overlay, support Escape, and return focus to the menu button on dismissal. [ONEdesign layout examples](https://www.figma.com/design/01imXcjljmBfqXhqFmv4kz/ONEdesign?node-id=6627-8398)
+
+| Page type | Content width | Navigation starting point |
+|---|---|---|
+| Dashboards and data tables | Fluid within the available main region | Expanded sidebar |
+| Settings, forms, and focused tasks | Centered within the main region, capped at `{breakpoints.content-max}` | Expanded sidebar |
+| Chat and messaging | Fluid within the available main region | Collapsed rail |
+| Reading-heavy pages | Centered within the main region, capped at `{breakpoints.content-max}`. Keep long-form text within `{breakpoints.reading-max}`. | Collapsed rail |
+
+These pairings are starting points from the guide. Size either width mode within the region left by navigation and page insets. On narrow screens, allow headings and actions to wrap, stack secondary panels in reading order, and keep any necessary wide-table scrolling inside the table region. [Responsive Layout Guide](https://www.figma.com/design/01imXcjljmBfqXhqFmv4kz/ONEdesign?node-id=6652-228)
+
+## Content grid
+
+- Use 12 equal, fluid columns with 24px gaps where a grid helps align desktop content. Columns resize to fit the inner content width. Align related headings, toolbars, and sections to shared column edges.
+- Use 12 columns for a full-width section, 6+6 for equal sections, and 8+4 for primary content with a contextual panel. Stack sections when their available widths become too narrow for the content.
+- When content needs a nested grid, use the parent span’s inner width after padding. Preserve the 12-column structure and 24px gaps where they fit. Limit nesting to two levels and simplify the layout when tracks get too narrow.
+- Banners and background sections may extend to the edges of the main region. Keep their inner content aligned with surrounding headings and controls. [Grid System Documentation](https://www.figma.com/design/01imXcjljmBfqXhqFmv4kz/ONEdesign?node-id=6658-219)
+
+## Responsive reference and repository usage
+
+The Figma guide lists these values for its reference shell. Percentages describe the padded main region.
+
+| Figma band | Viewport | Inline inset | Top / bottom inset | Max-width mode |
+|---|---:|---:|---:|---:|
+| XL | ≥1536px | 32px | 32px / 32px | 1200px |
+| LG | 1200–1535px | 32px | 32px / 32px | 1200px |
+| MD | 900–1199px | 24px | 16px / 16px | 100% |
+| SM | 600–899px | 24px | 16px / 16px | 100% |
+| XS | <600px | 16px | 8px / 16px | 100% |
+
+Use the app’s existing shell, responsive utilities, and theme for implementation. OneChat uses the same sidebar and rail widths as Figma and switches to overlay navigation below 1024px. The portable breakpoints in this file start at 0px, 768px, 1024px, and 1440px. Within Figma, the grid guide’s 64px page padding differs from the shell guide’s 16–32px inline insets. Read the shell guide for reference shell insets and the grid guide for the 24px column gap. Use the responsive matrix for the Figma band thresholds. The sample frame widths illustrate layouts. [Responsive Layout Guide](https://www.figma.com/design/01imXcjljmBfqXhqFmv4kz/ONEdesign?node-id=6652-228)
 
 Interactive controls must provide at least `{components.primitive.touch-target}` square touch area, including when the visible icon is smaller. Avoid density that forces precision tapping, horizontal scrolling for ordinary content, or loss of context at narrow widths.
 
