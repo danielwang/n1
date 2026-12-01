@@ -99,11 +99,21 @@
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: var(--spacing-xs);
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: currentColor;
   transform: translateY(-50%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oc-history-item[data-unread]::before {
+    animation: oc-history-activity-grow 1200ms ease-in-out infinite alternate;
+  }
+  @keyframes oc-history-activity-grow {
+    from { transform: translateY(-50%) scale(.6); }
+    to { transform: translateY(-50%) scale(1); }
+  }
 }
 @media (forced-colors: active) {
   .oc-history-item[data-unread]::before { background: ButtonText; forced-color-adjust: none; }
