@@ -270,18 +270,6 @@ Define denominators, time windows and privacy constraints before instrumenting. 
 6. Implement only the requested scope; test relevant user and permission paths.
 7. Report assumptions, unresolved questions and any conflicts with current behaviour.
 
-## 16. Source register and maintenance
-
-This file consolidates supplied N1 project materials and prior design discussions as of the update date. Source names below are provenance references, not guaranteed repository paths.
-
-- `personas.pdf` — six documented personas and roles.
-- `nebulaONE-description.txt` — model-agnostic gateway and provider ecosystem.
-- `Page Descriptions for N1.txt` — administrative destination names and purposes.
-- `nebulaONE Product Overview.txt` — draft product philosophy and 20 principles.
-- `Convert Design Principles Markdown.txt` — eight principle titles only; original full charter not available in that source.
-- `Draft N1 Voice Guidelines.txt` — draft language guidance; later preference for AI in end-user copy takes precedence over older N1 examples.
-- `Write Button Guidelines.txt` — button hierarchy, semantics and interaction guidance.
-- `CLO_Cloudforce Name and Positioning Test Research Report 8-19-26 1.pdf` — market positioning research.
-- N1 product design skill references and prior project discussions — working directions for ONEchat, agents, memory, voice, workspaces, courses, notifications, sharing and mobile.
+## 16. Maintenance
 
 Maintain this document as a living product reference. Update it when terminology, approved requirements or product boundaries change. Keep implementation contracts in their authoritative specifications and visual tokens in the design system. Do not copy confidential research into a public repository without approval. No live repository or production environment was inspected for this version.
